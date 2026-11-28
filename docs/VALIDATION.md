@@ -38,6 +38,7 @@ El arranque se midió desde `Start-Process` hasta que apareció el título de la
 | v0.1.1 autocontenido, escucha manual | — | 3 s | 1 250,0 ms | 174,9 MiB | 103,9 MiB | 16 |
 | v0.1.1 autocontenido, Configuración tras navegar | — | 3 s | 421,9 ms | 186,1 MiB | 122,5 MiB | 16 |
 | v0.1.1 ligero, arranque comprobado | 871 ms | — | — | — | — | — |
+| v0.1.1 ligero, minimizado en bandeja | — | 5 s | 0,0 ms | 175,6 MiB | 114,6 MiB | 18 |
 
 La traza local identificó actividad de `MS.Internal.Automation.ElementProxy` y del dispatcher relacionada con UI Automation. Se retiraron los desenfoques tras medir, y se mantuvieron los bordes de foco y la accesibilidad. La CPU observada en reposo para v0.1.1 fue superior a la muestra de v0.1.0. Hace falta repetir la comparación bajo la misma carga de escritorio y sin clientes de automatización de diagnóstico. [Muestras adicionales](metricas-v0.1.1.csv)
 
@@ -57,6 +58,6 @@ La traza local identificó actividad de `MS.Internal.Automation.ElementProxy` y 
 
 Ambos ZIP están en `artifacts/v0.1.1/`. El autocontenido pesa **72,38 MiB** e incluye el runtime. El ligero pesa **2,12 MiB** y requiere .NET Desktop Runtime x64 10.0.15 o una revisión posterior de .NET 10. Los dos incluyen los avisos y el ejecutable x64 sin trimming. [Hashes SHA-256](SHA256SUMS-v0.1.1.txt)
 
-Quedan pendientes Windows 10 22H2, alto contraste físico, DPI mixto, botones laterales y captura y parada de emergencia con hardware. El bloqueo, la suspensión y los cambios de pantalla se probaron como mensajes clasificados. El cierre forzado con el cursor confinado requiere validación en un escritorio aislado. También resta completar el ensayo prolongado del ejecutable bajo carga y la captura y restauración desde la bandeja.
+Quedan pendientes Windows 10 22H2, alto contraste físico, DPI mixto, botones laterales y captura y parada de emergencia con hardware. El bloqueo, la suspensión y los cambios de pantalla se probaron como mensajes clasificados. El cierre forzado con el cursor confinado requiere validación en un escritorio aislado. Se midió el proceso minimizado después de que su ventana dejó de estar visible. Quedan pendientes la captura del icono, la restauración desde la bandeja y un ensayo prolongado del ejecutable bajo carga.
 
 La sonda Release acepta `--timing "ruta-del-informe.txt"` para la prueba en primer plano y `--visual "directorio-de-capturas"` para las capturas WPF.
