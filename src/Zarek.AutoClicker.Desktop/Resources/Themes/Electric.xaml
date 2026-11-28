@@ -13,6 +13,7 @@
         <ResourceDictionary Source="Styles/Inputs/Inputs.xaml" />
         <ResourceDictionary Source="Styles/Toggles/Switches.xaml" />
         <ResourceDictionary Source="Styles/Navigation/Navigation.xaml" />
+        <ResourceDictionary Source="Styles/Tooltips/Tooltips.xaml" />
         <ResourceDictionary Source="../Localization/es-PE.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <BooleanToVisibilityConverter x:Key="Visible" />

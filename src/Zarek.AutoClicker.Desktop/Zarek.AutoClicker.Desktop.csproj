@@ -14,6 +14,7 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ProductMetadata>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../config/product.json'))</ProductMetadata>
     <Version>$([System.Text.RegularExpressions.Regex]::Match('$(ProductMetadata)', '&quot;version&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Result('$1'))</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>$([System.Text.RegularExpressions.Regex]::Match('$(ProductMetadata)', '&quot;productName&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Result('$1'))</Product>
   </PropertyGroup>
   <ItemGroup>

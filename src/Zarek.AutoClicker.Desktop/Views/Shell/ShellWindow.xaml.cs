@@ -4,8 +4,11 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
+using Zarek.AutoClicker.Core.Contracts;
 using Zarek.AutoClicker.Desktop.Controls.PositionPicker;
+using Zarek.AutoClicker.Desktop.Controls.Dialogs;
 using Zarek.AutoClicker.Desktop.Services;
+using Zarek.AutoClicker.Desktop.Services.Navigation;
 using Zarek.AutoClicker.Desktop.Services.Tray;
 using Zarek.AutoClicker.Desktop.ViewModels.Shell;
 using Zarek.AutoClicker.Storage.Settings;
@@ -18,14 +21,16 @@ public partial class ShellWindow : Window
     private ShellViewModel? viewModel;
     private TrayService? tray;
     private readonly PreferencesStore store;
+    private readonly IInputOutput? output;
     private readonly PositionOverlay overlay = new();
-    private bool closing, closedSafely;
+    private bool closing, closedSafely, confirming;
 
     public ShellWindow() : this(new PreferencesStore()) { }
 
-    internal ShellWindow(PreferencesStore store)
+    internal ShellWindow(PreferencesStore store, IInputOutput? output = null)
     {
         this.store = store;
+        this.output = output;
         InitializeComponent();
         Icon = Branding.Icon;
     }
@@ -33,16 +38,23 @@ public partial class ShellWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        session = new((HwndSource)PresentationSource.FromVisual(this))
+        session = new((HwndSource)PresentationSource.FromVisual(this), output)
         {
-            EditingText = () => Keyboard.FocusedElement is TextBoxBase
+            CanStartShortcut = value => !confirming && (!IsActive || viewModel?.Navigation.Current == Page.Autoclicker &&
+                Keyboard.FocusedElement is not TextBoxBase && (!value.Control.IsPointer ||
+                    !new Rect(RenderSize).Contains(PointFromScreen(new Point(value.Point.X, value.Point.Y)))))
         };
         viewModel = new(session, store, Confirm);
         DataContext = viewModel;
         viewModel.ApplyMotion();
-        viewModel.Navigation.PropertyChanged += (_, _) => PageScroll.ScrollToTop();
+        viewModel.Navigation.PropertyChanged += (_, _) =>
+        {
+            PageScroll.ScrollToTop();
+            ThemeBehavior.Enter(PageScroll);
+        };
         session.StateChanged += UpdateTransientUi;
         tray = new(ShowFromTray, () => session.Stop(), Close);
+        viewModel.InitializeListening();
         UpdateTransientUi();
     }
 
@@ -63,17 +75,23 @@ public partial class ShellWindow : Window
         base.OnStateChanged(e);
         if (WindowState == WindowState.Minimized && viewModel?.MinimizeToTray == true)
             Hide();
+        session?.SetVisible(IsVisible && WindowState != WindowState.Minimized);
         UpdateTransientUi();
     }
 
-    private bool Confirm(string text) => MessageBox.Show(this, text, Product.Current.ProductName,
-        MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+    private bool Confirm(string text)
+    {
+        confirming = true;
+        try { return new ConfirmationDialog(this, text).ShowDialog() == true; }
+        finally { confirming = false; }
+    }
 
     private void UpdateTransientUi()
     {
         if (viewModel is null || session is null || closing)
             return;
-        tray?.Set(!IsVisible || WindowState == WindowState.Minimized || session.Busy || session.Armed, session.Busy, viewModel.State);
+        tray?.Set(!IsVisible || WindowState == WindowState.Minimized || session.Busy || session.Armed || session.AutoListening,
+            session.Busy, session.AutoListening && !session.Busy ? viewModel.ListeningLabel : viewModel.State);
         if (viewModel.SelectingPosition)
         {
             try { overlay.Show((string)FindResource("TextPickHint")); }

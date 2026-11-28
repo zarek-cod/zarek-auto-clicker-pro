@@ -19,7 +19,7 @@ internal sealed class TrayService : IDisposable
             using var resource = Branding.OpenAsset(file);
             if (resource is not null)
             {
-                using var original = new Icon(resource);
+                using var original = new Icon(resource, Forms.SystemInformation.SmallIconSize);
                 customIcon = (Icon)original.Clone();
             }
         }

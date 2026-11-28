@@ -14,6 +14,7 @@ public sealed class AutoclickerViewModel : Observable
     private AutomationOptions options;
     private string x = "", y = "", count = "";
     private string? error;
+    private readonly CaptureFeedback[] feedback = new CaptureFeedback[3];
 
     internal AutoclickerViewModel(SessionController session, AutomationOptions options, Action<AutomationOptions> save)
     {
@@ -25,6 +26,7 @@ public sealed class AutoclickerViewModel : Observable
         CaptureStop = new(() => session.BeginCapture(CaptureTarget.Stop), () => Editable);
         Pick = new(() => session.BeginCapture(CaptureTarget.Position), () => Editable && Fixed);
         session.Captured += OnCaptured;
+        session.CaptureChanged += Feedback;
         session.PositionCaptured += point =>
         {
             x = point.X.ToString(CultureInfo.InvariantCulture);
@@ -48,9 +50,12 @@ public sealed class AutoclickerViewModel : Observable
     public Command CaptureStop { get; }
     public Command Pick { get; }
     public bool Editable => !session.Busy && !session.Armed;
-    public bool Mouse => options.Output.Kind == InputKind.Mouse;
-    public bool StartMouse => options.Start.Kind == InputKind.Mouse;
-    public bool StopMouse => options.Stop.Kind == InputKind.Mouse;
+    public bool Mouse => options.Output.IsPointer;
+    public bool MouseButtons => options.Output.Kind == InputKind.Mouse;
+    public bool HasHold => !options.Output.IsDiscrete;
+    public bool CanHoldShortcut => !options.Start.IsDiscrete;
+    public bool StartMouse => options.Start.IsPointer;
+    public bool StopMouse => options.Stop.IsPointer;
     public string OutputLabel => HotkeyRegistration.Describe(options.Output);
     public string StartLabel => HotkeyRegistration.Describe(options.Start);
     public string StopLabel => HotkeyRegistration.Describe(options.Stop);
@@ -58,6 +63,9 @@ public sealed class AutoclickerViewModel : Observable
     public bool CapturingOutput => session.Capture == CaptureTarget.Output;
     public bool CapturingStart => session.Capture == CaptureTarget.Start;
     public bool CapturingStop => session.Capture == CaptureTarget.Stop;
+    public CaptureFeedback OutputFeedback => feedback[(int)CaptureTarget.Output];
+    public CaptureFeedback StartFeedback => feedback[(int)CaptureTarget.Start];
+    public CaptureFeedback StopFeedback => feedback[(int)CaptureTarget.Stop];
     public string X { get => x; set { if (x != value) { x = value; Notify(); Changed(); } } }
     public string Y { get => y; set { if (y != value) { y = value; Notify(); Changed(); } } }
     public string Count { get => count; set { if (count != value) { count = value; Notify(); Changed(); } } }
@@ -71,12 +79,14 @@ public sealed class AutoclickerViewModel : Observable
     public bool WhilePressed { get => options.Repeat == RepeatMode.WhilePressed; set { if (value) Repeat(RepeatMode.WhilePressed); } }
     public string? Error => error;
     public bool HasError => error is not null;
-    public string TargetHz => Interval.TryGet(out var interval) && interval >= AutomationRules.MinimumIntervalUs
-        ? $"{1_000_000d / interval:0.00} Hz" : "—";
+    public double ConfiguredHz => Interval.TryGet(out var interval) && interval >= AutomationRules.MinimumIntervalUs
+        ? 1_000_000d / interval : 0;
+    public string TargetHz => ConfiguredHz > 0 ? $"{ConfiguredHz:0.00} Hz" : "—";
 
     internal void Set(AutomationOptions value)
     {
         options = value;
+        Array.Clear(feedback);
         x = value.Point.X.ToString(CultureInfo.InvariantCulture);
         y = value.Point.Y.ToString(CultureInfo.InvariantCulture);
         count = value.Count.ToString(CultureInfo.InvariantCulture);
@@ -114,7 +124,8 @@ public sealed class AutoclickerViewModel : Observable
     private AutomationOptions? Build(out string? message)
     {
         message = "Usa enteros en los campos de tiempo. Los minutos y segundos admiten 0–59, los ms y µs 0–999.";
-        if (!Interval.TryGet(out var interval) || !Hold.TryGet(out var hold) ||
+        var hold = options.HoldUs;
+        if (!Interval.TryGet(out var interval) || HasHold && !Hold.TryGet(out hold) ||
             !Delay.TryGet(out var delay) || !Limit.TryGet(out var limit))
             return null;
 
@@ -158,7 +169,7 @@ public sealed class AutoclickerViewModel : Observable
         }
     }
 
-    private void OnCaptured(CaptureTarget target, InputBinding value)
+    internal void OnCaptured(CaptureTarget target, InputBinding value)
     {
         var candidate = target switch
         {
@@ -170,6 +181,7 @@ public sealed class AutoclickerViewModel : Observable
         var conflict = session.CheckShortcuts(candidate);
         if (conflict is not null)
         {
+            Feedback(target, CaptureFeedback.Conflict);
             CaptureMessage?.Invoke(conflict);
             return;
         }
@@ -177,6 +189,19 @@ public sealed class AutoclickerViewModel : Observable
     }
 
     internal event Action<string>? CaptureMessage;
+
+    private void Feedback(CaptureTarget target, CaptureFeedback state)
+    {
+        if (target == CaptureTarget.Position)
+            return;
+        feedback[(int)target] = state;
+        Notify(target switch
+        {
+            CaptureTarget.Output => nameof(OutputFeedback),
+            CaptureTarget.Start => nameof(StartFeedback),
+            _ => nameof(StopFeedback)
+        });
+    }
 
     private void RefreshControls()
     {
