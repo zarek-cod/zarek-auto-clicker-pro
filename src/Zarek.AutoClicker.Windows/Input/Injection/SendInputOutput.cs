@@ -7,6 +7,19 @@ namespace Zarek.AutoClicker.Windows.Input.Injection;
 
 public sealed class SendInputOutput : IInputOutput
 {
+    private static readonly int InputSize = Marshal.SizeOf<Native.Input>();
+
+    public void Scroll(WheelDirection direction)
+    {
+        var delta = direction switch
+        {
+            WheelDirection.Up => 120,
+            WheelDirection.Down => -120,
+            _ => throw new ArgumentOutOfRangeException(nameof(direction))
+        };
+        var input = new Native.Input { Data = new() { Mouse = new() { Flags = 0x0800, Data = unchecked((uint)delta) } } };
+        Send(ref input, "desplazamiento de la rueda");
+    }
     public void Press(InputBinding input)
     {
         var stateKey = input.Kind == InputKind.Keyboard ? input.Code : (MouseButton)input.Code switch
@@ -28,10 +41,15 @@ public sealed class SendInputOutput : IInputOutput
     private static void Send(InputBinding binding, bool up)
     {
         var input = binding.Kind == InputKind.Mouse ? Mouse(binding, up) : Keyboard(binding, up);
-        if (Native.SendInput(1, ref input, Marshal.SizeOf<Native.Input>()) == 1)
+        Send(ref input, up ? "liberación" : "pulsación");
+    }
+
+    private static void Send(ref Native.Input input, string action)
+    {
+        if (Native.SendInput(1, ref input, InputSize) == 1)
             return;
         throw new InvalidOperationException(
-            $"Windows rechazó la {(up ? "liberación" : "pulsación")} (código {Marshal.GetLastWin32Error()}). Comprueba los permisos del destino.");
+            $"Windows rechazó la entrada ({action}, código {Marshal.GetLastWin32Error()}). Comprueba los permisos del destino.");
     }
 
     private static Native.Input Keyboard(InputBinding binding, bool up)

@@ -13,6 +13,18 @@ internal static class Native
     internal record struct Rect(int Left, int Top, int Right, int Bottom);
 
     [StructLayout(LayoutKind.Sequential)]
+    internal struct MessageData
+    {
+        internal nint Window;
+        internal uint Message;
+        internal nuint WParam;
+        internal nint LParam;
+        internal uint Time;
+        internal Point Point;
+        internal uint Reserved;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     internal struct KeyEvent
     {
         internal uint VirtualKey, Scan, Flags, Time;
@@ -65,6 +77,16 @@ internal static class Native
     internal static extern bool UnhookWindowsHookEx(nint handle);
     [DllImport("user32.dll")]
     internal static extern nint CallNextHookEx(nint handle, int code, nint message, nint data);
+    [DllImport("kernel32.dll")]
+    internal static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", EntryPoint = "PeekMessageW")]
+    internal static extern bool PeekMessage(out MessageData message, nint window, uint min, uint max, uint flags);
+    [DllImport("user32.dll", EntryPoint = "GetMessageW")]
+    internal static extern int GetMessage(out MessageData message, nint window, uint min, uint max);
+    [DllImport("user32.dll", EntryPoint = "DispatchMessageW")]
+    internal static extern nint DispatchMessage(in MessageData message);
+    [DllImport("user32.dll", EntryPoint = "PostThreadMessageW")]
+    internal static extern bool PostThreadMessage(uint thread, uint message, nuint wParam, nint lParam);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     internal static extern nint GetModuleHandle(string? name);
     [DllImport("user32.dll", SetLastError = true)]

@@ -12,7 +12,9 @@
                 <CheckBox Style="{StaticResource Switch}" Content="{StaticResource TextTray}" IsChecked="{Binding MinimizeToTray}" />
                 <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextTrayHelp}" Margin="{StaticResource AfterField}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{StaticResource TextAnimations}" IsChecked="{Binding Animations}" />
-                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMotionHelp}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMotionHelp}" Margin="{StaticResource AfterField}" />
+                <CheckBox Style="{StaticResource Switch}" Content="{StaticResource TextListenWhileOpen}" IsChecked="{Binding ListenWhileOpen}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextListenWhileOpenHelp}" />
             </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}">

@@ -7,6 +7,8 @@
     <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource ColorBorder}" />
     <SolidColorBrush x:Key="HoverBrush" Color="{StaticResource ColorHover}" />
     <SolidColorBrush x:Key="BlueBrush" Color="{StaticResource ColorBlue}" />
+    <SolidColorBrush x:Key="BrightBlueBrush" Color="{StaticResource ColorBrightBlue}" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="{StaticResource ColorSelected}" />
     <SolidColorBrush x:Key="CyanBrush" Color="{StaticResource ColorCyan}" />
     <SolidColorBrush x:Key="VioletBrush" Color="{StaticResource ColorViolet}" />
     <SolidColorBrush x:Key="GreenBrush" Color="{StaticResource ColorGreen}" />
@@ -16,7 +18,7 @@
     <SolidColorBrush x:Key="InkBrush" Color="{StaticResource ColorInk}" />
     <SolidColorBrush x:Key="OverlayBrush" Color="{StaticResource ColorOverlay}" />
     <LinearGradientBrush x:Key="ElectricBrush" StartPoint="0,1" EndPoint="1,0">
-        <GradientStop Offset="0" Color="{StaticResource ColorBlue}" />
+        <GradientStop Offset="0" Color="{StaticResource ColorBrightBlue}" />
         <GradientStop Offset="0.78" Color="{StaticResource ColorCyan}" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,0.9">

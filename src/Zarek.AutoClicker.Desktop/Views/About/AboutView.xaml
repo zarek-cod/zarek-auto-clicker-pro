@@ -3,10 +3,11 @@
     <StackPanel>
         <TextBlock Style="{StaticResource PageTitle}" Text="{StaticResource TextNavAbout}" Margin="{StaticResource AfterHero}" />
         <Border Style="{StaticResource Card}">
-            <StackPanel>
+            <StackPanel Margin="{StaticResource AfterField}">
                 <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Product.ProductName}" />
                 <TextBlock Text="{Binding Version}" Foreground="{DynamicResource CyanBrush}" FontFamily="{StaticResource NumericFont}" Margin="{StaticResource BeforeField}" />
                 <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextAboutIntro}" Margin="{StaticResource BeforeField}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextAboutRefinement}" Margin="{StaticResource AfterTight}" />
             </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}">

@@ -31,6 +31,8 @@ public static class AutomationRules
             return "Ctrl + Shift + F10 está reservado para la parada de emergencia.";
         if (options.Start.IsModifier || options.Stop.IsModifier)
             return "Para un atajo, usa otra tecla junto al modificador.";
+        if (options.Start.IsDiscrete && options.Repeat == RepeatMode.WhilePressed)
+            return "La rueda genera pasos y requiere un atajo que no se mantenga pulsado.";
         if (options.Start.Code == 0x7B && options.Start.Kind == InputKind.Keyboard ||
             options.Stop.Code == 0x7B && options.Stop.Kind == InputKind.Keyboard)
             return "Windows reserva F12 para el depurador.";
@@ -50,7 +52,7 @@ public static class AutomationRules
             return bindingError;
         if (options.IntervalUs is < MinimumIntervalUs or > MaximumTimeUs)
             return "El intervalo debe ser de 5 ms a 365 días.";
-        if (options.HoldUs is < MinimumHoldUs or > MaximumTimeUs)
+        if (!options.Output.IsDiscrete && options.HoldUs is < MinimumHoldUs or > MaximumTimeUs)
             return "La pulsación debe durar de 1 ms a 365 días.";
         if (options.DelayUs is < 0 or > MaximumTimeUs || options.LimitUs is < 0 or > MaximumTimeUs)
             return "El retraso y el límite deben estar entre 0 y 365 días.";
@@ -61,7 +63,8 @@ public static class AutomationRules
         var doubleClick = options.Output.Kind == InputKind.Mouse && options.DoubleClick;
         if (doubleClick && options.HoldUs + DoubleGapUs >= doubleClickWindowUs)
             return "Reduce la duración para respetar el tiempo de doble clic de Windows.";
-        if (options.IntervalUs < (doubleClick ? 2 * options.HoldUs + DoubleGapUs : options.HoldUs))
+        if (!options.Output.IsDiscrete &&
+            options.IntervalUs < (doubleClick ? 2 * options.HoldUs + DoubleGapUs : options.HoldUs))
             return "El intervalo debe permitir que termine la acción completa.";
         return null;
     }
@@ -71,6 +74,7 @@ public static class AutomationRules
         input.Kind switch
         {
             InputKind.Mouse => input.Code is >= 1 and <= 5 && input.Scan == 0 && !input.Extended,
+            InputKind.Wheel => input.Code is 1 or 2 && input.Scan == 0 && !input.Extended,
             InputKind.Keyboard => input.Code is >= 8 and <= 254 && input.Scan is >= 0 and <= 255 &&
                 input.Code is not (0xE5 or 0xE7),
             _ => false

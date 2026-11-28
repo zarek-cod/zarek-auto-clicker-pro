@@ -9,6 +9,7 @@
             <Grid>
                 <Border Background="{DynamicResource GlowBrush}" CornerRadius="{StaticResource CardRadius}" />
                 <Border Background="{DynamicResource HeroPattern}" CornerRadius="{StaticResource CardRadius}" />
+                <Border Background="{DynamicResource HeroMarker}" Width="100" Height="76" HorizontalAlignment="Center" />
                 <Grid Margin="{StaticResource HeroInset}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
@@ -45,14 +46,16 @@
     <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextAction}" />
 </StackPanel>
                         <capture:KeyCapture Label="{StaticResource TextOutput}" Assigned="{Binding OutputLabel}" CaptureCommand="{Binding CaptureOutput}"
-                                            IsMouse="{Binding Mouse}" Capturing="{Binding CapturingOutput}" Margin="{StaticResource AfterField}" />
-                        <UniformGrid Columns="2" Margin="{StaticResource AfterField}" Visibility="{Binding Mouse, Converter={StaticResource Visible}}">
+                                            IsMouse="{Binding Mouse}" Capturing="{Binding CapturingOutput}" Feedback="{Binding OutputFeedback}" Margin="{StaticResource AfterField}" />
+                        <UniformGrid Columns="2" Margin="{StaticResource AfterField}" Visibility="{Binding MouseButtons, Converter={StaticResource Visible}}">
                             <RadioButton GroupName="ClickKind" Content="{StaticResource TextSingle}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
                                          IsChecked="{Binding Single}" />
                             <RadioButton GroupName="ClickKind" Content="{StaticResource TextDouble}" Style="{StaticResource Option}" IsChecked="{Binding Double}" />
                         </UniformGrid>
-                        <TextBlock Text="{StaticResource TextHold}" Margin="{StaticResource AfterTight}" />
-                        <time:TimeInput DataContext="{Binding Hold}" />
+                        <StackPanel Visibility="{Binding HasHold, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{StaticResource TextHold}" Margin="{StaticResource AfterTight}" />
+                            <time:TimeInput DataContext="{Binding Hold}" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">
@@ -114,7 +117,8 @@
                         <UniformGrid Columns="3">
                             <RadioButton GroupName="Repeat" Content="{StaticResource TextUnlimited}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}" IsChecked="{Binding Continuous}" />
                             <RadioButton GroupName="Repeat" Content="{StaticResource TextAmount}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}" IsChecked="{Binding Limited}" />
-                            <RadioButton GroupName="Repeat" Content="{StaticResource TextWhilePressed}" Style="{StaticResource Option}" IsChecked="{Binding WhilePressed}" />
+                            <RadioButton GroupName="Repeat" Content="{StaticResource TextWhilePressed}" Style="{StaticResource Option}" IsChecked="{Binding WhilePressed}"
+                                         IsEnabled="{Binding CanHoldShortcut}" />
                         </UniformGrid>
                         <TextBox Style="{StaticResource NumericField}" Text="{Binding Count, UpdateSourceTrigger=PropertyChanged}" Margin="{StaticResource BeforeField}"
                                  Visibility="{Binding Limited, Converter={StaticResource Visible}}" AutomationProperties.Name="{StaticResource TextAmount}" />
@@ -129,9 +133,9 @@
     <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextShortcuts}" />
 </StackPanel>
                         <capture:KeyCapture Label="{StaticResource TextStart}" Assigned="{Binding StartLabel}" CaptureCommand="{Binding CaptureStart}"
-                                            IsMouse="{Binding StartMouse}" Capturing="{Binding CapturingStart}" Margin="{StaticResource AfterField}" />
+                                            IsMouse="{Binding StartMouse}" Capturing="{Binding CapturingStart}" Feedback="{Binding StartFeedback}" Margin="{StaticResource AfterField}" />
                         <capture:KeyCapture Label="{StaticResource TextStop}" Assigned="{Binding StopLabel}" CaptureCommand="{Binding CaptureStop}"
-                                            IsMouse="{Binding StopMouse}" Capturing="{Binding CapturingStop}" />
+                                            IsMouse="{Binding StopMouse}" Capturing="{Binding CapturingStop}" Feedback="{Binding StopFeedback}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">

@@ -1,15 +1,39 @@
 <UserControl x:Class="Zarek.AutoClicker.Desktop.Controls.KeyCapture.KeyCapture" x:Name="Root"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Zarek.AutoClicker.Desktop.Services">
     <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
         <TextBlock Text="{Binding Label, ElementName=Root}" VerticalAlignment="Center" Margin="{StaticResource AfterIcon}" TextWrapping="Wrap" />
         <Button Grid.Column="1" Command="{Binding CaptureCommand, ElementName=Root}" AutomationProperties.Name="{Binding Label, ElementName=Root}" MinWidth="98">
             <Button.Style>
                 <Style TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+                    <Setter Property="ToolTip" Value="{StaticResource TextCaptureHelp}" />
+                    <Setter Property="AutomationProperties.HelpText" Value="{StaticResource TextCaptureHelp}" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding Capturing, ElementName=Root}" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource CyanBrush}" />
                             <Setter Property="BorderBrush" Value="{DynamicResource CyanBrush}" />
+                            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Assigned}">
+                            <Setter Property="BorderBrush" Value="{DynamicResource GreenBrush}" />
+                            <Setter Property="ToolTip" Value="{StaticResource TextAssignedHelp}" />
+                            <Setter Property="AutomationProperties.HelpText" Value="{StaticResource TextAssignedHelp}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Conflict}">
+                            <Setter Property="BorderBrush" Value="{DynamicResource RedBrush}" />
+                            <Setter Property="ToolTip" Value="{StaticResource TextConflictHelp}" />
+                            <Setter Property="AutomationProperties.HelpText" Value="{StaticResource TextConflictHelp}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Cancelled}">
+                            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBrush}" />
+                            <Setter Property="ToolTip" Value="{StaticResource TextCancelledHelp}" />
+                            <Setter Property="AutomationProperties.HelpText" Value="{StaticResource TextCancelledHelp}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Expired}">
+                            <Setter Property="BorderBrush" Value="{DynamicResource VioletBrush}" />
+                            <Setter Property="ToolTip" Value="{StaticResource TextExpiredHelp}" />
+                            <Setter Property="AutomationProperties.HelpText" Value="{StaticResource TextExpiredHelp}" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
@@ -32,6 +56,10 @@
                             <Setter Property="Data" Value="{StaticResource IconKeyboard}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsMouse, ElementName=Root}" Value="True"><Setter Property="Data" Value="{StaticResource IconMouse}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Assigned}"><Setter Property="Stroke" Value="{DynamicResource GreenBrush}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Conflict}"><Setter Property="Stroke" Value="{DynamicResource RedBrush}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Cancelled}"><Setter Property="Stroke" Value="{DynamicResource SecondaryBrush}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Feedback, ElementName=Root}" Value="{x:Static local:CaptureFeedback.Expired}"><Setter Property="Stroke" Value="{DynamicResource VioletBrush}" /></DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Path.Style>

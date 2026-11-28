@@ -32,6 +32,12 @@ public sealed class ShellViewModel : Observable
         Autoclicker.CaptureMessage += Notifications.Show;
         session.Notice += Notifications.Show;
         session.StateChanged += Update;
+        session.StatisticsChanged += UpdateStatistics;
+        Autoclicker.PropertyChanged += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(AutoclickerViewModel.TargetHz))
+                Notify(nameof(TargetHz));
+        };
         Navigation.PropertyChanged += (_, _) => session.CancelCapture();
         Start = new(session.StartFromButton, () => !session.Busy && session.Capture is null);
         Stop = new(() => session.Stop(), () => session.Busy);
@@ -59,6 +65,7 @@ public sealed class ShellViewModel : Observable
     public Command Delete { get; }
     public bool MinimizeToTray { get => preferences.MinimizeToTray; set => Write(preferences with { MinimizeToTray = value }); }
     public bool Animations { get => preferences.Animations; set => Write(preferences with { Animations = value }); }
+    public bool ListenWhileOpen { get => preferences.ListenWhileOpen; set => Write(preferences with { ListenWhileOpen = value }); }
     public bool Armed => session.Armed;
     public bool SelectingPosition => session.Capture == CaptureTarget.Position;
     public string SettingsPath => PreferencesStore.DisplayPath;
@@ -78,13 +85,20 @@ public sealed class ShellViewModel : Observable
         _ when snapshot.Reason == StopReason.Requested => "Detenido",
         _ => "En espera"
     };
-    public bool Live => snapshot.State == EngineState.Running || Armed;
+    public bool Live => snapshot.State == EngineState.Running;
+    public bool Listening => session.Listening;
+    public string ListeningLabel => session.AutoListening ? "En segundo plano" :
+        session.AutoSuspended ? "Escucha pausada" : Armed ? "Armado manual" :
+        !Listening ? "Escucha inactiva" : session.Foreground ? "Solo en la ventana" : "Durante la sesión";
     public bool Faulted => snapshot.State == EngineState.Faulted;
     public string Actions => snapshot.Actions.ToString("N0");
     public string Pulses => snapshot.Pulses.ToString("N0");
     public string Measured => snapshot.MeasuredHz > 0 ? $"{snapshot.MeasuredHz:0.00} Hz" : "—";
     public string Elapsed => $"{(int)snapshot.Elapsed.TotalHours:00}:{snapshot.Elapsed.Minutes:00}:{snapshot.Elapsed.Seconds:00}";
-    public string ArmLabel => Armed ? "Desarmar" : "Armar";
+    public string TargetHz => snapshot.TargetHz > 0 ? $"{snapshot.TargetHz:0.00} Hz" : Autoclicker.TargetHz;
+    public bool RateLimited => snapshot.Actions >= 8 && snapshot.MeasuredHz > 0 &&
+        snapshot.MeasuredHz < snapshot.TargetHz * 0.9;
+    public string ArmLabel => session.AutoListening ? "Pausar" : session.AutoSuspended ? "Reactivar" : Armed ? "Desarmar" : "Armar";
     public string Completion => snapshot.Reason switch
     {
         StopReason.Emergency => "Parada de emergencia",
@@ -97,22 +111,51 @@ public sealed class ShellViewModel : Observable
 
     private void Update()
     {
+        Start.Refresh();
+        Stop.Refresh();
+        Arm.Refresh();
+        Restore.Refresh();
+        Delete.Refresh();
         snapshot = session.Snapshot;
-        foreach (var command in new[] { Start, Stop, Arm, Restore, Delete })
-            command.Refresh();
         Notify(string.Empty);
     }
+
+    private void UpdateStatistics()
+    {
+        var next = session.Snapshot;
+        if (snapshot.Actions != next.Actions) { snapshot = snapshot with { Actions = next.Actions }; Notify(nameof(Actions)); }
+        if (snapshot.Pulses != next.Pulses) { snapshot = snapshot with { Pulses = next.Pulses }; Notify(nameof(Pulses)); }
+        if (snapshot.MeasuredHz != next.MeasuredHz)
+        {
+            snapshot = snapshot with { MeasuredHz = next.MeasuredHz };
+            Notify(nameof(Measured));
+            Notify(nameof(RateLimited));
+        }
+        if ((long)snapshot.Elapsed.TotalSeconds != (long)next.Elapsed.TotalSeconds)
+        {
+            snapshot = snapshot with { Elapsed = next.Elapsed };
+            Notify(nameof(Elapsed));
+        }
+    }
+
+    internal void InitializeListening() => session.SetAutoListening(preferences.ListenWhileOpen);
 
     private void Write(Preferences value)
     {
         if (preferences == value)
             return;
         var animationChanged = preferences.Animations != value.Animations;
+        var listeningChanged = preferences.ListenWhileOpen != value.ListenWhileOpen;
         preferences = value;
         if (animationChanged)
         {
             ApplyMotion();
             Notify(nameof(Animations));
+        }
+        if (listeningChanged)
+        {
+            session.SetAutoListening(value.ListenWhileOpen);
+            Notify(nameof(ListenWhileOpen));
         }
         Notify(nameof(MinimizeToTray));
         savePending = true;
@@ -157,6 +200,7 @@ public sealed class ShellViewModel : Observable
             flush.Stop();
             preferences = defaults;
             ApplyMotion();
+            InitializeListening();
         }
         else
             Write(defaults);

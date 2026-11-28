@@ -73,4 +73,37 @@ public sealed class AutomationRulesTests
         }
         finally { if (directory.Exists) directory.Delete(); }
     }
+
+    [TestMethod]
+    public void WheelDirectionsAreIndependentAndAHoldRequiresAPressableInput()
+    {
+        var options = Product.Current.CreateDefaults().Automation;
+        var up = InputBinding.Wheel(WheelDirection.Up);
+        var down = InputBinding.Wheel(WheelDirection.Down);
+        Assert.IsFalse(up.SameControl(down));
+        Assert.IsFalse(up.SameControl(InputBinding.Mouse(MouseButton.Left)));
+        Assert.IsNull(AutomationRules.Validate(options with { Output = up, Start = down, HoldUs = 0 }));
+        Assert.IsNotNull(AutomationRules.ValidateBindings(options with { Output = up, Start = up }));
+        Assert.IsNotNull(AutomationRules.ValidateBindings(options with { Start = up, Repeat = RepeatMode.WhilePressed }));
+    }
+
+    [TestMethod]
+    public void PreviousPreferencesKeepTheirBindingsAndDefaultToForegroundListening()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new PreferencesStore(directory.FullName);
+            var original = Product.Current.CreateDefaults();
+            store.Save(original);
+            var disk = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(store.PathToFile))!;
+            disk["version"] = 1;
+            disk["preferences"]!.AsObject().Remove("listenWhileOpen");
+            File.WriteAllText(store.PathToFile, disk.ToJsonString());
+            Assert.AreEqual(original, store.Load().Value);
+            store.Save(original with { ListenWhileOpen = true });
+            Assert.IsTrue(store.Load().Value.ListenWhileOpen);
+        }
+        finally { if (directory.Exists) directory.Delete(recursive: true); }
+    }
 }

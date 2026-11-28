@@ -1,10 +1,19 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="../Colors/Brushes.xaml" /></ResourceDictionary.MergedDictionaries>
-    <DrawingBrush x:Key="HeroPattern" Stretch="Uniform" AlignmentX="Right" Opacity="0.22">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Colors/Brushes.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <DrawingBrush x:Key="HeroPattern" Stretch="Uniform" AlignmentX="Right" Opacity="0.39">
         <DrawingBrush.Drawing>
             <GeometryDrawing Geometry="M0,77 L134,0 M28,96 L194,0 M66,110 L242,8 M120,110 L258,30 M165,110 L278,45 M207,110 L306,53">
                 <GeometryDrawing.Pen><Pen Thickness="1" Brush="{StaticResource ElectricBrush}" /></GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <DrawingBrush x:Key="HeroMarker" Stretch="Uniform" AlignmentX="Center" Opacity="0.32">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Geometry="M38,1 A37,37 0 1 0 38,75 A37,37 0 1 0 38,1 M38,8 A30,30 0 1 0 38,68 A30,30 0 1 0 38,8 M40,15 L27,39 H37 L34,61 L51,33 H40 Z">
+                <GeometryDrawing.Pen><Pen Thickness="1.4" Brush="{StaticResource ElectricBrush}" /></GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingBrush.Drawing>
     </DrawingBrush>

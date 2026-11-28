@@ -4,7 +4,7 @@
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
-                <StackPanel Margin="0,0,20,0" MinWidth="104">
+                <StackPanel Margin="0,0,20,0" MinWidth="138">
                     <StackPanel Orientation="Horizontal" AutomationProperties.HelpText="{Binding Completion}" ToolTip="{Binding Completion}">
                         <Ellipse Width="8" Height="8" Margin="{StaticResource AfterIcon}">
                             <Ellipse.Style>
@@ -19,7 +19,7 @@
                         </Ellipse>
                         <TextBlock Text="{Binding State}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
-                    <TextBlock Text="{Binding Version}" Style="{StaticResource Caption}" Margin="16,0,0,0" />
+                    <TextBlock Text="{Binding ListeningLabel}" Style="{StaticResource Caption}" Margin="16,0,0,0" />
                 </StackPanel>
                 <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="{StaticResource TextActions}" Style="{StaticResource Caption}" />
@@ -34,9 +34,25 @@
                     <TextBlock Text="{Binding Elapsed}" Style="{StaticResource MetricValue}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,16,0">
-                    <TextBlock Text="{StaticResource TextMeasured}" Style="{StaticResource Caption}" />
-                    <TextBlock Text="{Binding Measured}" Style="{StaticResource MetricValue}" />
+                    <TextBlock Text="{StaticResource TextTargetShort}" Style="{StaticResource Caption}" ToolTip="{StaticResource TextTargetTooltip}" />
+                    <TextBlock Text="{Binding TargetHz}" Style="{StaticResource MetricValue}" Foreground="{DynamicResource CyanBrush}" />
                 </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{StaticResource TextMeasuredShort}" Style="{StaticResource Caption}" ToolTip="{StaticResource TextMeasuredTooltip}" />
+                    <TextBlock Text="{Binding Measured}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource MetricValue}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RateLimited}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource RedBrush}" />
+                                        <Setter Property="ToolTip" Value="{StaticResource TextRateLimited}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+                <TextBlock Text="{Binding Version}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
             </WrapPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Command="{Binding Start}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{StaticResource TextStart}" Margin="{StaticResource AfterIcon}">

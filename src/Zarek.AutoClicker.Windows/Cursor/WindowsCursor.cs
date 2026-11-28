@@ -14,7 +14,7 @@ public sealed class WindowsCursor : ICursorControl
 
     public void Move(ScreenPoint point)
     {
-        if (!Native.SetCursorPos(point.X, point.Y))
+        if (!Native.SetCursorPos(point.X, point.Y) || Position != point)
             throw Failure("mover el cursor");
     }
 
@@ -27,7 +27,7 @@ public sealed class WindowsCursor : ICursorControl
         return true;
     }
 
-    public IDisposable Confine(ScreenPoint point, Action verifySafety)
+    public ICursorConfinement Confine(ScreenPoint point, Action verifySafety)
     {
         if (!Contains(point))
             throw new InvalidOperationException("La posición fija ya no está en un monitor activo.");
@@ -43,6 +43,7 @@ public sealed class WindowsCursor : ICursorControl
         try
         {
             verifySafety();
+            guard.Verify();
             if (!Native.GetClipCursor(out current) || current != virtualScreen)
                 throw new InvalidOperationException("La restricción del cursor cambió durante la comprobación.");
             var rectangle = At(point);
@@ -68,8 +69,10 @@ public sealed class WindowsCursor : ICursorControl
         return current != rectangle || Native.ClipCursor(0);
     }
 
-    private sealed class Confinement(Native.Rect rectangle, CursorWatchdog guard) : IDisposable
+    private sealed class Confinement(Native.Rect rectangle, CursorWatchdog guard) : ICursorConfinement
     {
+        public void Verify() => guard.Verify();
+
         public void Dispose()
         {
             if (ReleaseOwned(rectangle))

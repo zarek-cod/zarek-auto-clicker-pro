@@ -1,13 +1,16 @@
 using System;
 using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Zarek.AutoClicker.Core.Contracts;
 using Zarek.AutoClicker.Core.Models;
 using Zarek.AutoClicker.Core.Validation;
 using Zarek.AutoClicker.Engine.Autoclicker;
 using Zarek.AutoClicker.Engine.Safety;
 using Zarek.AutoClicker.Windows.Cursor;
+using Zarek.AutoClicker.Windows.Displays;
 using Zarek.AutoClicker.Windows.Input.Capture;
 using Zarek.AutoClicker.Windows.Input.Hotkeys;
 using Zarek.AutoClicker.Windows.Input.Injection;
@@ -16,12 +19,13 @@ using Zarek.AutoClicker.Windows.Timing;
 namespace Zarek.AutoClicker.Desktop.Services;
 
 internal enum CaptureTarget { Output, Start, Stop, Position }
+public enum CaptureFeedback { Idle, Listening, Assigned, Conflict, Cancelled, Expired }
 
 internal sealed class SessionController : IDisposable
 {
     private readonly PhysicalInput input = new();
     private readonly WindowsCursor cursor = new();
-    private readonly SessionSafety safety = new();
+    private readonly SessionSafety safety;
     private readonly HwndSource source;
     private readonly Dispatcher dispatcher;
     private readonly DispatcherTimer timer;
@@ -32,17 +36,20 @@ internal sealed class SessionController : IDisposable
     private InputBinding? swallowed;
     private InputBinding? heldStart;
     private long swallowedSince;
-    private long lastObservedEmergencyKey;
-    private bool blocked, active, armed, started, disposed;
+    private EmergencyMonitor? emergency;
+    private bool blocked, active, armed, started, disposed, autoRequested, autoSuspended, visible = true;
     private EngineSnapshot last = new(EngineState.Idle);
 
-    public SessionController(HwndSource source)
+    public SessionController(HwndSource source, IInputOutput? output = null)
     {
         this.source = source;
         dispatcher = source.Dispatcher;
         hotkeys = new(source.Handle);
-        engine = new(() => new WaitableSessionClock(), new SendInputOutput(), cursor);
+        safety = new(() => Volatile.Read(ref emergency)?.Available == true);
+        engine = new(() => new WaitableSessionClock(), output ?? new SendInputOutput(), cursor);
         input.Received = Receive;
+        input.Track = key => capture is not null || swallowed is { } pending && pending.SameControl(key) ||
+            ReadBindings?.Invoke() is { } keys && (keys.Start.SameControl(key) || keys.Stop.SameControl(key));
         input.Failed = () => Post(() => Disarm(StopReason.Safety));
         source.AddHook(WindowMessage);
         timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(200) };
@@ -50,17 +57,29 @@ internal sealed class SessionController : IDisposable
     }
 
     public event Action? StateChanged;
+    public event Action? StatisticsChanged;
     public event Action<string?>? Notice;
     public event Action<CaptureTarget, InputBinding>? Captured;
     public event Action<ScreenPoint>? PositionCaptured;
+    public event Action<CaptureTarget, CaptureFeedback>? CaptureChanged;
     public Func<AutomationOptions?>? ReadOptions { get; set; }
     public Func<(InputBinding Start, InputBinding Stop)>? ReadBindings { get; set; }
-    public Func<bool>? EditingText { get; set; }
+    public Func<PhysicalEvent, bool>? CanStartShortcut { get; set; }
     public EngineSnapshot Snapshot => engine.Snapshot;
     public bool Armed => armed;
+    public bool Foreground => active;
+    public bool AutoListening => autoRequested && !autoSuspended;
+    public bool AutoSuspended => autoRequested && autoSuspended;
+    public bool Listening => input.Listening && (active || armed || AutoListening || started) && !blocked;
     public bool Busy => started;
     public CaptureTarget? Capture => capture;
     public bool Contains(ScreenPoint point) => cursor.Contains(point);
+    public void SetVisible(bool value)
+    {
+        visible = value;
+        if (value)
+            StatisticsChanged?.Invoke();
+    }
 
     public void SetActive(bool value)
     {
@@ -68,11 +87,12 @@ internal sealed class SessionController : IDisposable
         if (!value)
             CancelCapture();
         RefreshHook();
+        StateChanged?.Invoke();
     }
 
     public string? CheckShortcuts(AutomationOptions options, bool checkEmergency = true) =>
         AutomationRules.ValidateBindings(options) ?? hotkeys.Probe(options.Start) ?? hotkeys.Probe(options.Stop) ??
-        (checkEmergency ? hotkeys.Probe(InputBinding.Emergency) : null);
+        (checkEmergency && emergency?.Available != true ? hotkeys.Probe(InputBinding.Emergency) : null);
 
     private string? Prepare(AutomationOptions options)
     {
@@ -83,30 +103,63 @@ internal sealed class SessionController : IDisposable
             return error;
         if (!input.Start())
             return "Windows no permitió observar las entradas físicas.";
-        return hotkeys.ReserveEmergency();
+        if (emergency?.Available == true)
+            return null;
+        ReleaseEmergency();
+        var registration = EmergencyMonitor.Open(SignalEmergency);
+        Volatile.Write(ref emergency, registration.Monitor);
+        return registration.Error;
+    }
+
+    public void SetAutoListening(bool enabled)
+    {
+        autoRequested = enabled;
+        autoSuspended = enabled;
+        if (enabled)
+            EnableBackground(automatic: true);
+        RefreshHook();
+        StateChanged?.Invoke();
     }
 
     public void ToggleArmed()
     {
+        if (autoRequested)
+        {
+            if (autoSuspended)
+                EnableBackground(automatic: true);
+            else
+                Disarm();
+            RefreshHook();
+            StateChanged?.Invoke();
+            return;
+        }
         if (armed)
         {
             Disarm();
             return;
         }
 
+        EnableBackground(automatic: false);
+        RefreshHook();
+        StateChanged?.Invoke();
+    }
+
+    private void EnableBackground(bool automatic)
+    {
         var options = ReadOptions?.Invoke();
         if (options is null)
             return;
         var error = Prepare(options);
         if (error is null)
         {
-            armed = true;
+            if (automatic)
+                autoSuspended = false;
+            else
+                armed = true;
             Notice?.Invoke(null);
         }
         else
             Notice?.Invoke(error);
-        RefreshHook();
-        StateChanged?.Invoke();
     }
 
     public void StartFromButton()
@@ -169,17 +222,19 @@ internal sealed class SessionController : IDisposable
             CaptureTarget.Output => SelectionMode.Control,
             _ => SelectionMode.Shortcut
         }, TimeProvider.System);
+        CaptureChanged?.Invoke(target, CaptureFeedback.Listening);
         Notice?.Invoke(null);
         RefreshHook();
         StateChanged?.Invoke();
     }
 
-    public void CancelCapture(string? notice = null)
+    public void CancelCapture(string? notice = null, CaptureFeedback feedback = CaptureFeedback.Cancelled)
     {
-        if (capture is null)
+        if (capture is not { } target)
             return;
         capture = null;
         selection = null;
+        CaptureChanged?.Invoke(target, feedback);
         if (notice is not null)
             Notice?.Invoke(notice);
         RefreshHook();
@@ -188,8 +243,6 @@ internal sealed class SessionController : IDisposable
 
     private bool Receive(PhysicalEvent value)
     {
-        if (value.Down && value.Control.SameControl(InputBinding.Emergency))
-            lastObservedEmergencyKey = Stopwatch.GetTimestamp();
         if (value.Injected)
             return false;
 
@@ -198,12 +251,6 @@ internal sealed class SessionController : IDisposable
             if (!value.Down)
                 swallowed = null;
             return true;
-        }
-
-        if (value.Down && !value.Repeated && Matches(InputBinding.Emergency, value))
-        {
-            Post(() => Disarm(StopReason.Emergency));
-            return false;
         }
 
         if (capture is { } target)
@@ -216,7 +263,7 @@ internal sealed class SessionController : IDisposable
             Stop();
         }
 
-        if (!value.Down || value.Repeated || !active && !armed && !started || ReadBindings?.Invoke() is not { } bindings)
+        if (!value.Down || value.Repeated || !Listening || ReadBindings?.Invoke() is not { } bindings)
             return false;
         var stop = Matches(bindings.Stop, value);
         if (!stop && (started || !Matches(bindings.Start, value)))
@@ -224,11 +271,11 @@ internal sealed class SessionController : IDisposable
         // Las pulsaciones de terceros pasan sin modificar. Solo se evalúan las asignaciones.
         Post(() =>
         {
-            if (disposed || capture is not null || !active && !armed && !started)
+            if (disposed || capture is not null || !Listening)
                 return;
             if (stop)
                 Stop();
-            else if (!started && !(active && EditingText?.Invoke() == true) &&
+            else if (!started && CanStartShortcut?.Invoke(value) != false &&
                 ReadOptions?.Invoke() is { } options && Matches(options.Start, value) &&
                 (options.Repeat != RepeatMode.WhilePressed || input.IsDown(value.Control)))
                 Start(options, options.Repeat == RepeatMode.WhilePressed ? options.Start : null);
@@ -242,14 +289,15 @@ internal sealed class SessionController : IDisposable
         var result = current?.Observe(value) ?? default;
         if (result.Status == SelectionStatus.Pending)
             return false;
-        if (result.Swallow)
+        if (result.Swallow && !value.Control.IsDiscrete)
             Swallow(value.Control);
         Post(() =>
         {
             if (!ReferenceEquals(selection, current) || !active)
                 return;
             var cancelled = result.Status == SelectionStatus.Cancelled;
-            CancelCapture(cancelled ? "Captura cancelada." : null);
+            CancelCapture(cancelled ? "Captura cancelada." : null,
+                cancelled ? CaptureFeedback.Cancelled : CaptureFeedback.Assigned);
             if (cancelled)
                 return;
             if (target == CaptureTarget.Position)
@@ -269,48 +317,55 @@ internal sealed class SessionController : IDisposable
     private static bool Matches(InputBinding binding, PhysicalEvent value) =>
         binding.Modifiers == value.Modifiers && binding.WithoutModifiers().SameControl(value.Control);
 
-    private void Post(Action action) => dispatcher.BeginInvoke(DispatcherPriority.Input, action);
+    private void Post(Action action)
+    {
+        if (!dispatcher.HasShutdownStarted)
+            dispatcher.BeginInvoke(DispatcherPriority.Input, action);
+    }
+
+    private void SignalEmergency(StopReason reason)
+    {
+        Stop(reason);
+        safety.Invalidate();
+        Post(() => { if (!disposed) Disarm(reason); });
+    }
 
     private nint WindowMessage(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
     {
-        const int sessionChange = 0x02B1;
-        if (message == sessionChange && ((int)wParam is 0x1 or 0x3 or 0x5 or 0x8))
-            blocked = false;
-        if (message == sessionChange && ((int)wParam is 0x2 or 0x4 or 0x6 or 0x7))
-            blocked = true;
-        if (message == 0x007E || message == 0x0051 || message == 0x0218 && (int)wParam == 4 ||
-            message == sessionChange && blocked)
+        switch (DesktopLifecycle.Interpret(message, (int)wParam))
         {
-            safety.Invalidate();
-            Post(() => Disarm(StopReason.Safety));
+            case DesktopChange.Available:
+                blocked = false;
+                Post(() => { RefreshHook(); StateChanged?.Invoke(); });
+                break;
+            case DesktopChange.Unavailable:
+                blocked = true;
+                goto case DesktopChange.ConfigurationChanged;
+            case DesktopChange.ConfigurationChanged:
+                Stop(StopReason.Safety);
+                safety.Invalidate();
+                Post(() => Disarm(StopReason.Safety));
+                break;
         }
 
-        if (message == 0x0312 && (int)wParam == HotkeyRegistration.EmergencyId)
-        {
-            // La parada física se atiende en el hook. Una notificación sin evento
-            // observado indica pérdida de supervisión, no una entrada física validada.
-            if (lastObservedEmergencyKey == 0 ||
-                Stopwatch.GetElapsedTime(lastObservedEmergencyKey) > TimeSpan.FromSeconds(1))
-                Disarm(StopReason.Safety);
-            handled = true;
-        }
         return 0;
     }
 
     private void Update()
     {
         if (selection?.Expired == true)
-            CancelCapture("La captura agotó sus 10 segundos.");
+            CancelCapture("La captura agotó sus 10 segundos.", CaptureFeedback.Expired);
         if (swallowed is not null && Stopwatch.GetElapsedTime(swallowedSince) > TimeSpan.FromSeconds(2))
             swallowed = null;
 
-        if ((started || armed) && (!hotkeys.EmergencyRegistered || !input.Listening || !WindowsCursor.InputDesktopAccessible()))
+        if (started && (emergency?.Available != true || !input.Listening || !WindowsCursor.InputDesktopAccessible()))
             Disarm(StopReason.Safety);
         else if (started)
             safety.Beat();
 
         var snapshot = engine.Snapshot;
-        if (started && snapshot.State is EngineState.Idle or EngineState.Faulted)
+        var ended = started && snapshot.State is EngineState.Idle or EngineState.Faulted;
+        if (ended)
         {
             started = false;
             heldStart = null;
@@ -318,14 +373,19 @@ internal sealed class SessionController : IDisposable
             if (snapshot.Error is not null)
             {
                 armed = false;
+                autoSuspended = autoRequested;
                 Notice?.Invoke(snapshot.Error);
             }
             RefreshHook();
         }
         if (last != snapshot)
         {
+            var stateChanged = ended || last.State != snapshot.State;
             last = snapshot;
-            StateChanged?.Invoke();
+            if (stateChanged)
+                StateChanged?.Invoke();
+            if (stateChanged || visible)
+                StatisticsChanged?.Invoke();
         }
         RefreshHook();
     }
@@ -333,6 +393,7 @@ internal sealed class SessionController : IDisposable
     private void Disarm(StopReason reason = StopReason.Requested)
     {
         armed = false;
+        autoSuspended = autoRequested;
         if (started)
             Stop(reason);
         if (reason == StopReason.Safety)
@@ -344,14 +405,16 @@ internal sealed class SessionController : IDisposable
 
     private void RefreshHook()
     {
-        if (!armed && !started)
-            hotkeys.ReleaseEmergency();
-        if (!active && !armed && !started && capture is null && swallowed is null)
+        if (!armed && !AutoListening && !started)
+            ReleaseEmergency();
+        if ((!active || blocked) && !armed && !AutoListening && !started && capture is null && swallowed is null)
             input.Dispose();
         else if (active && !input.Listening && !input.Start())
             Notice?.Invoke("Windows no permitió activar los atajos físicos.");
-        timer.IsEnabled = armed || started || capture is not null || swallowed is not null;
+        timer.IsEnabled = started || capture is not null || swallowed is not null;
     }
+
+    private void ReleaseEmergency() => Interlocked.Exchange(ref emergency, null)?.Dispose();
 
     public Task CloseAsync()
     {
@@ -365,6 +428,7 @@ internal sealed class SessionController : IDisposable
         timer.Stop();
         safety.Invalidate();
         source.RemoveHook(WindowMessage);
+        ReleaseEmergency();
         input.Dispose();
         hotkeys.Dispose();
     }

@@ -12,6 +12,7 @@ public interface IInputOutput
 {
     void Press(InputBinding input);
     void Release(InputBinding input);
+    void Scroll(WheelDirection direction);
 }
 
 public interface ICursorControl
@@ -19,7 +20,12 @@ public interface ICursorControl
     ScreenPoint Position { get; }
     bool Contains(ScreenPoint point);
     void Move(ScreenPoint point);
-    IDisposable Confine(ScreenPoint point, Action verifySafety);
+    ICursorConfinement Confine(ScreenPoint point, Action verifySafety);
+}
+
+public interface ICursorConfinement : IDisposable
+{
+    void Verify();
 }
 
 public interface ISessionSafety

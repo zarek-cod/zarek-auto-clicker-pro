@@ -3,10 +3,10 @@
   "publisherDisplayName": "ZAREK",
   "legalOwner": null,
   "copyrightYear": 2026,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "culture": "es-PE",
   "branding": {
-    "logo": "Logotipo Zarek.png",
+    "logo": "logo-transparente.png",
     "icon": "app.ico",
     "fontFamily": "Segoe UI Variable, Segoe UI"
   },

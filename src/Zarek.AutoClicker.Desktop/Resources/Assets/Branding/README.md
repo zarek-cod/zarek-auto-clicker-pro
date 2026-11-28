@@ -1,5 +1,5 @@
 # Identidad de marca
 
-Esta carpeta contiene `Logotipo Zarek.png`, el archivo aportado en el proyecto. Su nombre se configura en `config/product.json`. Para cambiarlo, coloca aquí el PNG propio y actualiza el nombre en la configuración. Cuando falta el archivo se muestra el nombre de marca en texto.
+`Logotipo Zarek.png` es el archivo original aportado. `logo-transparente.png` deriva de ese archivo mediante conversión de la placa negra a alfa, con reescalado para la barra lateral. La variante conserva el símbolo, el nombre y los detalles luminosos del original sobre fondos oscuros.
 
-El ejecutable usa `app.ico` si está presente. Ese recurso también puede mostrarse en la ventana y en la bandeja a través de la configuración de marca. Mientras falte, la bandeja utiliza el icono de aplicación del sistema.
+`app.ico` usa el símbolo del mismo archivo, recortado para que conserve legibilidad en tamaños pequeños. Contiene versiones de 16, 20, 24, 32, 40, 48, 64, 128 y 256 píxeles. Se usa como icono del ejecutable y como recurso de la ventana y la bandeja. Los nombres de los recursos configurados se indican en `config/product.json`.

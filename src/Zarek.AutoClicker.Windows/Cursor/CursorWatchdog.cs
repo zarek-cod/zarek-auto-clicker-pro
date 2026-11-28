@@ -8,6 +8,8 @@ public sealed class CursorWatchdog : IDisposable
 {
     private readonly EventWaitHandle done;
     private readonly EventWaitHandle recover;
+    private Process? process;
+    private int alive;
     private CursorWatchdog(EventWaitHandle done, EventWaitHandle recover) => (this.done, this.recover) = (done, recover);
 
     internal static CursorWatchdog Start(ScreenPoint point)
@@ -24,8 +26,13 @@ public sealed class CursorWatchdog : IDisposable
             launch.ArgumentList.Add(nonce);
             launch.ArgumentList.Add(point.X.ToString(CultureInfo.InvariantCulture));
             launch.ArgumentList.Add(point.Y.ToString(CultureInfo.InvariantCulture));
-            using var process = Process.Start(launch);
-            if (process is null || !ready.WaitOne(TimeSpan.FromSeconds(3)) || process.HasExited)
+            guard.process = Process.Start(launch);
+            if (guard.process is not { } process || !ready.WaitOne(TimeSpan.FromSeconds(3)))
+                throw new InvalidOperationException();
+            Volatile.Write(ref guard.alive, 1);
+            process.Exited += (_, _) => Volatile.Write(ref guard.alive, 0);
+            process.EnableRaisingEvents = true;
+            if (process.HasExited)
                 throw new InvalidOperationException();
             return guard;
         }
@@ -69,11 +76,18 @@ public sealed class CursorWatchdog : IDisposable
         new(false, EventResetMode.ManualReset, Name(nonce, suffix));
     private static string Name(string nonce, string suffix) => $@"Local\Zarek.Cursor.{nonce}.{suffix}";
 
+    internal void Verify()
+    {
+        if (Volatile.Read(ref alive) == 0)
+            throw new InvalidOperationException("El supervisor del cursor se cerró.");
+    }
+
     internal void RequestRelease()
     {
         recover.Set();
         recover.Dispose();
         done.Dispose();
+        process?.Dispose();
     }
 
     public void Dispose()
@@ -81,5 +95,6 @@ public sealed class CursorWatchdog : IDisposable
         done.Set();
         done.Dispose();
         recover.Dispose();
+        process?.Dispose();
     }
 }

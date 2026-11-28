@@ -70,4 +70,19 @@
     <sys:String x:Key="TextClose">Cerrar</sys:String>
     <sys:String x:Key="TextDismiss">Cerrar aviso</sys:String>
     <sys:String x:Key="TextTagline">AUTO CLICKER PRO</sys:String>
+    <sys:String x:Key="TextListenWhileOpen">Escuchar atajos mientras la aplicación esté abierta</sys:String>
+    <sys:String x:Key="TextListenWhileOpenHelp">Permite iniciar y detener desde otras ventanas, incluso desde la bandeja.</sys:String>
+    <sys:String x:Key="TextAboutRefinement">ZAREK ELECTRIC 2.0 · Edición preliminar</sys:String>
+    <sys:String x:Key="TextTargetShort">Objetivo</sys:String>
+    <sys:String x:Key="TextMeasuredShort">Medida</sys:String>
+    <sys:String x:Key="TextTargetTooltip">Frecuencia solicitada para las estadísticas mostradas o para el próximo inicio.</sys:String>
+    <sys:String x:Key="TextMeasuredTooltip">Frecuencia de acciones enviadas por el motor.</sys:String>
+    <sys:String x:Key="TextCaptureHelp">Presiona la cápsula y usa el teclado, el ratón o la rueda. Escape cancela.</sys:String>
+    <sys:String x:Key="TextAssignedHelp">Asignación confirmada.</sys:String>
+    <sys:String x:Key="TextConflictHelp">Hay un conflicto. Se conservó la asignación anterior.</sys:String>
+    <sys:String x:Key="TextCancelledHelp">Captura cancelada.</sys:String>
+    <sys:String x:Key="TextExpiredHelp">Tiempo agotado. Se conservó la asignación anterior.</sys:String>
+    <sys:String x:Key="TextConfirm">Confirmar</sys:String>
+    <sys:String x:Key="TextCancel">Cancelar</sys:String>
+    <sys:String x:Key="TextRateLimited">En esta sesión, Windows mantiene una frecuencia inferior a la solicitada.</sys:String>
 </ResourceDictionary>

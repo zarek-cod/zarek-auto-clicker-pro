@@ -1,59 +1,63 @@
-# Validación de la fase 1
+# Validación de ZAREK AUTO CLICKER PRO 0.1.1
 
-Validación del 27 de noviembre de 2026 en Windows 11 Pro x64, compilación 26300, con Intel Core Ultra 9 275HX de 24 procesadores lógicos, SDK 10.0.404 y runtime .NET Desktop 10.0.15. El encargo ZAREK ELECTRIC llegó como texto adjunto y se aplicó al diseño. El archivo `PROMPT-CODEX-FASE-1-ZAREK-ELECTRIC.md` que menciona el encargo no estaba en la carpeta.
+Windows 11 Pro x64, compilación 26300. Intel Core Ultra 9 275HX con 24 procesadores lógicos. SDK 10.0.404 y .NET Desktop 10.0.15. Se abrió el ejecutable real de ambas ediciones. La rama partió de `main` con el árbol limpio. [Validación de la versión anterior](https://github.com/zarek-cod/zarek-auto-clicker-pro/blob/v0.1.0/docs/VALIDATION.md)
 
-## Compilación y pruebas
+## Compilación, pruebas y seguridad
 
-| Comando | Resultado |
+`dotnet restore Zarek.AutoClicker.sln`, `dotnet build Zarek.AutoClicker.sln -c Release --no-restore` y `dotnet test Zarek.AutoClicker.sln -c Release --no-build` completados. Ambas versiones compilaron con 0 errores y 0 advertencias. Se pasó de 20 a 36 pruebas aprobadas. La supresión de `WFO0003` se conserva para el manifiesto WPF Per-Monitor V2. GitHub Actions ejecuta las pruebas unitarias en Windows y deja las sondas interactivas para el equipo local.
+
+Antes, cualquier F10 de bajada actualizaba una marca global y podía enmascarar durante un segundo una notificación de emergencia sin correlación. Ahora el hook y el registro de emergencia comparten un hilo Win32. La sonda confirmó que Ctrl + Shift + F10 inyectada deja vigente la reserva. Los tests cubren correlación, combinaciones físicas representadas por eventos controlados, cancelación y liberación. Windows rechazó F6 con error 1409 durante la sonda visual y la aplicación bloqueó el inicio. El ensayo visual activo se repitió con asignaciones de prueba.
+
+## Ventana local de temporización
+
+La sonda solo envió F9 mientras su ventana conservó el primer plano. QPC registró comienzos enviados y recibidos para calcular Hz. El receptor contó bajadas y subidas. Se envió un paso de rueda en cada sentido y la ventana confirmó ambos. [Resultados crudos, incluidos tiempos de muestra, memoria e hilos](timing-v0.1.1.txt)
+
+| Intervalo | Hz objetivo | Hz enviados / recibidos | Pares enviados / recibidos | p50 / p95 | CPU de la sonda |
+|---:|---:|---:|---:|---:|---:|
+| 100 ms | 10 | 10,0 / 10,1 | 16 / 16 | 100,074 / 100,195 ms | 234,4 ms |
+| 50 ms | 20 | 20,0 / 20,0 | 32 / 32 | 50,020 / 50,383 ms | 109,4 ms |
+| 20 ms | 50 | 50,0 / 50,0 | 80 / 80 | 20,014 / 20,326 ms | 109,4 ms |
+| 10 ms | 100 | 100,0 / 100,0 | 160 / 160 | 10,012 / 10,254 ms | 93,8 ms |
+| 5 ms | 200 | 199,9 / 200,1 | 320 / 320 | 5,059 / 5,219 ms | 296,9 ms |
+| 2 ms | 500 | 433,1 / 433,3 | 800 / 800 | 2,256 / 2,511 ms | 531,2 ms |
+| 1 ms | 1 000 | 815,6 / 816,1 | 1 000 / 1 000 | 1,192 / 1,466 ms | 500,0 ms |
+| 500 µs | 2 000 | 1 125,6 / 1 126,7 | 1 000 / 1 000 | 0,845 / 1,078 ms | 312,5 ms |
+
+Los tres ensayos por debajo de 5 ms fueron experimentales. Los dos más cortos además usaron pulsaciones inferiores a 1 ms. A 5 ms la v0.1.0 había medido p50 de 5,030 ms y p95 de 5,120 ms en 240 acciones. La v0.1.1 mantiene el **mínimo operativo de 5 ms** y **200 Hz como máximo objetivo validado**. Los ensayos más rápidos quedaron por debajo de sus objetivos.
+
+## Consumo del ejecutable real
+
+El arranque se midió desde `Start-Process` hasta que apareció el título de la ventana. La CPU se expresa como tiempo del proceso dentro de la muestra. Las medidas de reposo, captura y escucha incluyen la interfaz visible. La actividad a distintas frecuencias se midió con la sonda.
+
+| Ejecutable y escenario | Arranque | Muestra | CPU | Residente | Privada | Hilos |
+|---|---:|---:|---:|---:|---:|---:|
+| v0.1.0 autocontenido, tras abrir | 803 ms | 5 s | 109,4 ms | 160,6 MiB | 119,7 MiB | 16 |
+| v0.1.1 autocontenido, tras abrir | 947 ms | 5 s | 2 718,8 ms | 168,5 MiB | 110,2 MiB | 20 |
+| v0.1.1 autocontenido, reposo estabilizado | — | 5 s | 1 187,5 ms | 175,2 MiB | 104,9 MiB | 15 |
+| v0.1.1 autocontenido, captura | — | 3 s | 1 015,6 ms | 182,7 MiB | 112,3 MiB | 13 |
+| v0.1.1 autocontenido, escucha manual | — | 3 s | 1 250,0 ms | 174,9 MiB | 103,9 MiB | 16 |
+| v0.1.1 autocontenido, Configuración tras navegar | — | 3 s | 421,9 ms | 186,1 MiB | 122,5 MiB | 16 |
+| v0.1.1 ligero, arranque comprobado | 871 ms | — | — | — | — | — |
+| v0.1.1 ligero, minimizado en bandeja | — | 5 s | 0,0 ms | 175,6 MiB | 114,6 MiB | 18 |
+
+La traza local identificó actividad de `MS.Internal.Automation.ElementProxy` y del dispatcher relacionada con UI Automation. Se retiraron los desenfoques tras medir, y se mantuvieron los bordes de foco y la accesibilidad. La CPU observada en reposo para v0.1.1 fue superior a la muestra de v0.1.0. Hace falta repetir la comparación bajo la misma carga de escritorio y sin clientes de automatización de diagnóstico. [Muestras adicionales](metricas-v0.1.1.csv)
+
+## Comparación visual
+
+| v0.1.0 | v0.1.1 |
 |---|---|
-| `dotnet restore Zarek.AutoClicker.sln` | Restauración correcta |
-| `dotnet build Zarek.AutoClicker.sln -c Release --no-restore` | 0 errores y 0 advertencias |
-| `dotnet test Zarek.AutoClicker.sln -c Release --no-build` | 20 casos aprobados |
-| `& .\distribution\Portable\Publish.ps1 -RuntimeVersion 10.0.15` | Carpeta y ZIP autocontenidos para win-x64 |
+| ![Autoclicker anterior](capturas/01-autoclicker.png) | ![Autoclicker con Electric 2.0](capturas-v0.1.1/01-autoclicker.png) |
 
-Se verificaron 483 entradas en el ZIP, entre ellas el ejecutable, CoreCLR, WPF y los avisos. Su SHA-256 es `BF8DB13809DCDF4D931EB5638FDB71AB99030BF75A87FBCDB6B5E26A88CAC520`.
+- [Configuración](capturas-v0.1.1/02-configuracion.png), [Acerca de](capturas-v0.1.1/03-acerca-de.png), [ventana compacta](capturas-v0.1.1/04-ventana-estrecha.png) y [posición y tiempos avanzados](capturas-v0.1.1/05-posicion-y-tiempos.png).
+- [Captura de atajo](capturas-v0.1.1/06-captura-atajo.png) y [captura de ratón](capturas-v0.1.1/07-captura-raton.png) en el ejecutable. Se observó que la espera venció y mantuvo la asignación.
+- [Duplicado rechazado](capturas-v0.1.1/08-conflicto.png) y [sesión activa](capturas-v0.1.1/09-activo.png) renderizados desde WPF. Para la captura activa, el motor real usó una salida de prueba sin enviar entradas al escritorio.
+- [Escucha manual](capturas-v0.1.1/10-escucha-manual.png), [confirmación](capturas-v0.1.1/11-confirmacion.png) y [escucha automática](capturas-v0.1.1/12-escucha-automatica.png). La sonda verificó el paso a escucha automática y a pausa.
+- [125 %](capturas-v0.1.1/dpi-layout-125.png), [150 %](capturas-v0.1.1/dpi-layout-150.png) y [200 %](capturas-v0.1.1/dpi-layout-200.png) son ensayos WPF de la geometría disponible en DIP. Se revisó el escenario del 100 % en el escritorio real. El DPI mixto en monitores físicos sigue pendiente.
 
-La compilación detectó al principio problemas en las referencias entre diccionarios WPF. Se corrigieron y se comprobó el arranque real. La advertencia `WFO0003` se suprime para este proyecto WPF porque Per-Monitor V2 está declarado deliberadamente en el manifiesto. Windows Forms se usa para la bandeja y la enumeración de pantallas.
+## Distribución y pendientes
 
-La solución, `global.json` y las tareas de `.vscode/` están en la raíz. Los cinco proyectos y los recursos WPF se añadieron bajo `src/`. Las tres suites y la sonda se añadieron en `tests/`. El empaquetado se reproduce con `distribution/Portable/Publish.ps1`.
+Ambos ZIP están en `artifacts/v0.1.1/`. El autocontenido pesa **72,38 MiB** e incluye el runtime. El ligero pesa **2,12 MiB** y requiere .NET Desktop Runtime x64 10.0.15 o una revisión posterior de .NET 10. Los dos incluyen los avisos y el ejecutable x64 sin trimming. [Hashes SHA-256](SHA256SUMS-v0.1.1.txt)
 
-Las pruebas unitarias cubren la composición de tiempos, rangos, conflictos, identidad de teclas, límites de clic doble, recuperación de JSON, repeticiones, retraso, cancelación, liberación y captura. La prueba del motor con cursor simulado verifica que el límite de tiempo empieza después de adquirir la restricción.
+Quedan pendientes Windows 10 22H2, alto contraste físico, DPI mixto, botones laterales y captura y parada de emergencia con hardware. El bloqueo, la suspensión y los cambios de pantalla se probaron como mensajes clasificados. El cierre forzado con el cursor confinado requiere validación en un escritorio aislado. Se midió el proceso minimizado después de que su ventana dejó de estar visible. Quedan pendientes la captura del icono, la restauración desde la bandeja y un ensayo prolongado del ejecutable bajo carga.
 
-## Interfaz y ventanas nativas
-
-Se abrió la aplicación y el portable en Windows 11. En el portable se comprobó que se muestra **Presiona una tecla o botón…** al activar la cápsula sin asignarle el gesto de apertura. F9 inyectada se ignoró y, tras diez segundos, se conservó la asignación previa. Se observó el armado y desarmado desde la interfaz, y que la combinación de emergencia inyectada no desarmó la aplicación.
-
-Se revisaron las vistas de [Autoclicker](capturas/01-autoclicker.png), [Configuración](capturas/02-configuracion.png) y [Acerca de](capturas/03-acerca-de.png), el flujo en [una columna a 790 × 600](capturas/04-ventana-estrecha.png) y la vista con [tiempos avanzados y posición fija](capturas/05-posicion-y-tiempos.png). Las imágenes provienen de la ventana WPF real usando el perfil inicial de la sonda visual. La sonda renderiza fuera del escritorio visible y usa preferencias temporales. El perfil inicial permite mostrar F6/F7 aunque la instalación de prueba ya tenga asignaciones personalizadas.
-
-La sonda `tests/Zarek.AutoClicker.DesktopProbe` ejecutó `SendInput` únicamente contra su propia ventana. Exigió que permaneciera en primer plano y comprobó el punto fijo antes de enviar los clics. Hizo una reserva real de Ctrl + Shift + F10 y detectó su conflicto desde otro HWND. El motor completó repeticiones exactas y clics dobles. Se leyó el rectángulo de `ClipCursor` antes, durante y después de la prueba y se comprobó su liberación normal y tras cancelar una pulsación pendiente. La sonda reconoció 768 eventos inyectados y la captura descartó todos. [Salida de la sonda](pruebas-nativas.txt)
-
-### Mediciones
-
-| Ensayo | Acciones / pares recibidos | p50 / p95 entre comienzos | Tiempo de muestra | CPU del proceso | Residente |
-|---|---:|---:|---:|---:|---:|
-| Sonda en reposo | 0 / 0 | — | 3,00 s | 187,5 ms | 108,6 MiB |
-| Teclado, objetivo 100 ms | 30 / 30 | 100,077 / 100,279 ms | 3,032 s | 250,0 ms | 111,1 MiB |
-| Teclado, objetivo 20 ms | 100 / 100 | 20,055 / 20,135 ms | 2,120 s | 171,9 ms | 110,8 MiB |
-| Teclado, objetivo 5 ms | 240 / 240 | 5,030 / 5,120 ms | 1,335 s | 250,0 ms | 111,9 MiB |
-| Ratón, doble fijo | 6 / 12 | 42,673 / 60,630 ms | 0,671 s | 125,0 ms | 112,8 MiB |
-| Ratón, bloqueo seguro | 1 / 1 | — | 0,384 s | 15,6 ms | 113,3 MiB |
-
-El cronómetro QPC toma muestras inmediatamente antes de cada envío de bajada. En clic doble aparecen intervalos dentro y entre pares, por eso esos percentiles mezclan dos poblaciones. La ventana contó las bajadas y subidas que recibió. El tiempo incluye una espera breve para procesar los mensajes finales. La CPU y la memoria corresponden al proceso de la sonda WPF, incluido el observador durante el reposo. Son muestras del equipo de prueba.
-
-Para repetir la prueba interactiva, compila la solución y ejecuta los comandos desde la raíz. Deja que la sonda conserve el primer plano durante la prueba nativa.
-
-```powershell
-$probe = Resolve-Path 'tests/Zarek.AutoClicker.DesktopProbe/bin/Release/net10.0-windows/Zarek.AutoClicker.DesktopProbe.exe'
-$report = Join-Path (Resolve-Path 'artifacts') 'pruebas-nativas.txt'
-Start-Process -FilePath $probe -ArgumentList ('"{0}"' -f $report) -Wait
-$captures = Join-Path (Resolve-Path 'artifacts') 'capturas'
-Start-Process -WindowStyle Hidden -FilePath $probe -ArgumentList ('--visual "{0}"' -f $captures) -Wait
-```
-
-## Alcance y dependencias
-
-- La compatibilidad con Windows 10 22H2, el DPI mixto en varios monitores, alto contraste en una sesión física, los botones laterales en hardware, la captura física de extremo a extremo, la pulsación física de emergencia, el ciclo de restauración de la bandeja y la recuperación tras terminación forzada requieren validación adicional. Se probaron coordenadas negativas y los estados de captura con eventos simulados. La integración nativa verificó el filtrado de eventos inyectados, la reserva real y la parada del motor.
-- Los botones adicionales se admiten cuando Windows los expone como botones estándar o como teclas. Los botones de ratón usados como atajos son observados sin exclusividad. Windows puede rechazar combinaciones o envíos según sus reservas y nivel de integridad. [RegisterHotKey](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-registerhotkey) · [SendInput](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput)
-- El cursor tiene una salvaguarda local que comprueba el rectángulo propio e intenta liberarlo en caso de salida anormal. El alcance de la recuperación depende de que el auxiliar siga vivo y pueda acceder al escritorio. El restablecimiento se comprobó durante finalización normal y cancelación.
-- El portable incluye .NET Desktop 10.0.15, sus avisos de licencia y de terceros en `legal/runtime/` y los borradores originales en `legal/`. MSTest 4.0.2 se usa solo para pruebas. El logotipo es el archivo aportado y sigue pendiente un `app.ico` de marca. No se añadieron fuentes redistribuibles. El ZIP local se entrega sin firma.
-- Windows 10 22H2 continúa como objetivo técnico. El soporte oficial de .NET depende de la edición y el ciclo de vida de Windows. [Compatibilidad oficial](https://learn.microsoft.com/dotnet/core/install/windows)
+La sonda Release acepta `--timing "ruta-del-informe.txt"` para la prueba en primer plano y `--visual "directorio-de-capturas"` para las capturas WPF.
