@@ -1,0 +1,32 @@
+name: Compilación y pruebas en Windows
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Preparar el SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+      - name: Restaurar
+        run: dotnet restore Zarek.AutoClicker.sln
+      - name: Compilar Release
+        run: dotnet build Zarek.AutoClicker.sln -c Release --no-restore
+      - name: Ejecutar pruebas unitarias
+        run: dotnet test Zarek.AutoClicker.sln -c Release --no-build --logger "console;verbosity=normal"
