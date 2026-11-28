@@ -1,0 +1,6 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Zarek.AutoClicker.DesktopProbe'">
+    <Compile Include="$(MSBuildThisFileDirectory)TestsAssembly.cs" />
+  </ItemGroup>
+</Project>

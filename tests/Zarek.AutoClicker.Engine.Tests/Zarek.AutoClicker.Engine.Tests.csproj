@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.2" />
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <ProjectReference Include="../../src/Zarek.AutoClicker.Core/Zarek.AutoClicker.Core.csproj" />
+    <ProjectReference Include="../../src/Zarek.AutoClicker.Engine/Zarek.AutoClicker.Engine.csproj" />
+  </ItemGroup>
+</Project>

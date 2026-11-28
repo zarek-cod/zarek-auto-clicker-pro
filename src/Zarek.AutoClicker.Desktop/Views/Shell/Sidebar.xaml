@@ -1,0 +1,100 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Views.Shell.Sidebar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Zarek.AutoClicker.Desktop.Views.Shell" xmlns:nav="clr-namespace:Zarek.AutoClicker.Desktop.Services.Navigation">
+    <Border Background="{DynamicResource GraphiteBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource RightLine}">
+        <DockPanel Margin="{StaticResource SidebarInset}">
+            <StackPanel DockPanel.Dock="Top" Margin="{StaticResource AfterHero}">
+                <Image x:Name="BrandLogo" Height="56" HorizontalAlignment="Center" Stretch="Uniform" AutomationProperties.Name="{Binding Product.PublisherDisplayName}" />
+                <TextBlock x:Name="BrandFallback" Text="{Binding Product.PublisherDisplayName}" HorizontalAlignment="Center"
+                           FontSize="{StaticResource FontMetric}" FontWeight="Bold" Foreground="{DynamicResource CyanBrush}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextTagline}" Margin="{StaticResource BeforeField}" HorizontalAlignment="Center" />
+            </StackPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0" Background="{DynamicResource BaseBrush}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="{StaticResource AfterTight}">
+                        <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconShield}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextEmergency}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Autoclicker.EmergencyLabel}" FontFamily="{StaticResource NumericFont}" Foreground="{DynamicResource CyanBrush}" FontSize="{StaticResource FontSmall}" />
+                </StackPanel>
+            </Border>
+            <StackPanel>
+                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavClick}" Command="{Binding Navigation.Autoclicker}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.Current}" Value="{x:Static nav:Page.Autoclicker}">
+                                    <Setter Property="Foreground" Value="{DynamicResource CyanBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BlueBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconClick}" Margin="{StaticResource AfterIcon}" />
+                            <TextBlock Text="{StaticResource TextNavClick}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavMulti}" IsEnabled="False" Style="{StaticResource NavButton}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconLayers}" Margin="{StaticResource AfterIcon}" />
+                            <TextBlock Text="{StaticResource TextNavMulti}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource SecondaryBrush}" Text="{StaticResource TextSoon}" Margin="24,2,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavMacros}" IsEnabled="False" Style="{StaticResource NavButton}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconMacro}" Margin="{StaticResource AfterIcon}" />
+                            <TextBlock Text="{StaticResource TextNavMacros}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource SecondaryBrush}" Text="{StaticResource TextSoon}" Margin="24,2,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavSettings}" Command="{Binding Navigation.Settings}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.Current}" Value="{x:Static nav:Page.Settings}">
+                                    <Setter Property="Foreground" Value="{DynamicResource CyanBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BlueBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconSettings}" Margin="{StaticResource AfterIcon}" />
+                            <TextBlock Text="{StaticResource TextNavSettings}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavAbout}" Command="{Binding Navigation.About}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.Current}" Value="{x:Static nav:Page.About}">
+                                    <Setter Property="Foreground" Value="{DynamicResource CyanBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BlueBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconInfo}" Margin="{StaticResource AfterIcon}" />
+                            <TextBlock Text="{StaticResource TextNavAbout}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

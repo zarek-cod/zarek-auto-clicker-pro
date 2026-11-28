@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="ColorBase">#09090B</Color>
+    <Color x:Key="ColorGraphite">#15151B</Color>
+    <Color x:Key="ColorRaised">#1C1C24</Color>
+    <Color x:Key="ColorBorder">#31313D</Color>
+    <Color x:Key="ColorHover">#262637</Color>
+    <Color x:Key="ColorBlue">#246BFF</Color>
+    <Color x:Key="ColorCyan">#00E5FF</Color>
+    <Color x:Key="ColorViolet">#8B5CFF</Color>
+    <Color x:Key="ColorGreen">#25F29C</Color>
+    <Color x:Key="ColorRed">#FF4D72</Color>
+    <Color x:Key="ColorPrimary">#F8FAFF</Color>
+    <Color x:Key="ColorSecondary">#B8C0D4</Color>
+    <Color x:Key="ColorInk">#09090B</Color>
+    <Color x:Key="ColorHeroLeft">#121326</Color>
+    <Color x:Key="ColorHeroRight">#10191F</Color>
+    <Color x:Key="ColorBlueGlow">#39246BFF</Color>
+    <Color x:Key="ColorNoGlow">#00246BFF</Color>
+    <Color x:Key="ColorOverlay">#4909090B</Color>
+</ResourceDictionary>

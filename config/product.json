@@ -1,0 +1,21 @@
+{
+  "productName": "ZAREK AUTO CLICKER PRO",
+  "publisherDisplayName": "ZAREK",
+  "legalOwner": null,
+  "copyrightYear": 2026,
+  "version": "0.1.0",
+  "culture": "es-PE",
+  "branding": {
+    "logo": "Logotipo Zarek.png",
+    "icon": "app.ico",
+    "fontFamily": "Segoe UI Variable, Segoe UI"
+  },
+  "defaults": {
+    "startHotkey": "F6",
+    "stopHotkey": "F7",
+    "intervalMilliseconds": 100,
+    "input": "MouseLeft",
+    "positionMode": "Current",
+    "lockCursor": false
+  }
+}

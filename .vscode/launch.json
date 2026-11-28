@@ -1,0 +1,6 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Depurar ZAREK", "type": "coreclr", "request": "launch", "preLaunchTask": "Compilar ZAREK", "program": "${workspaceFolder}/src/Zarek.AutoClicker.Desktop/bin/Debug/net10.0-windows/Zarek.AutoClicker.Desktop.exe", "cwd": "${workspaceFolder}", "console": "internalConsole" }
+  ]
+}

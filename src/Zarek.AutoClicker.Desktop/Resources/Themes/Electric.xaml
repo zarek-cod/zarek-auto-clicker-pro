@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Colors/Brushes.xaml" />
+        <ResourceDictionary Source="Typography/Type.xaml" />
+        <ResourceDictionary Source="Spacing/Layout.xaml" />
+        <ResourceDictionary Source="Shapes/Radii.xaml" />
+        <ResourceDictionary Source="Effects/Lighting.xaml" />
+        <ResourceDictionary Source="Animations/Motion.xaml" />
+        <ResourceDictionary Source="../Assets/Icons/Icons.xaml" />
+        <ResourceDictionary Source="Styles/Buttons/Buttons.xaml" />
+        <ResourceDictionary Source="Styles/Cards/Cards.xaml" />
+        <ResourceDictionary Source="Styles/Inputs/Inputs.xaml" />
+        <ResourceDictionary Source="Styles/Toggles/Switches.xaml" />
+        <ResourceDictionary Source="Styles/Navigation/Navigation.xaml" />
+        <ResourceDictionary Source="../Localization/es-PE.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <BooleanToVisibilityConverter x:Key="Visible" />
+</ResourceDictionary>

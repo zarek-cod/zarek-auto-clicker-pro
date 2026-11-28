@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Palette.xaml" /></ResourceDictionary.MergedDictionaries>
+    <SolidColorBrush x:Key="BaseBrush" Color="{StaticResource ColorBase}" />
+    <SolidColorBrush x:Key="GraphiteBrush" Color="{StaticResource ColorGraphite}" />
+    <SolidColorBrush x:Key="RaisedBrush" Color="{StaticResource ColorRaised}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource ColorBorder}" />
+    <SolidColorBrush x:Key="HoverBrush" Color="{StaticResource ColorHover}" />
+    <SolidColorBrush x:Key="BlueBrush" Color="{StaticResource ColorBlue}" />
+    <SolidColorBrush x:Key="CyanBrush" Color="{StaticResource ColorCyan}" />
+    <SolidColorBrush x:Key="VioletBrush" Color="{StaticResource ColorViolet}" />
+    <SolidColorBrush x:Key="GreenBrush" Color="{StaticResource ColorGreen}" />
+    <SolidColorBrush x:Key="RedBrush" Color="{StaticResource ColorRed}" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource ColorPrimary}" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource ColorSecondary}" />
+    <SolidColorBrush x:Key="InkBrush" Color="{StaticResource ColorInk}" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="{StaticResource ColorOverlay}" />
+    <LinearGradientBrush x:Key="ElectricBrush" StartPoint="0,1" EndPoint="1,0">
+        <GradientStop Offset="0" Color="{StaticResource ColorBlue}" />
+        <GradientStop Offset="0.78" Color="{StaticResource ColorCyan}" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,0.9">
+        <GradientStop Offset="0" Color="{StaticResource ColorHeroLeft}" />
+        <GradientStop Offset="1" Color="{StaticResource ColorHeroRight}" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="GlowBrush" Center="0.88,0.26" GradientOrigin="0.88,0.26" RadiusX="0.64" RadiusY="1.15">
+        <GradientStop Offset="0" Color="{StaticResource ColorBlueGlow}" />
+        <GradientStop Offset="1" Color="{StaticResource ColorNoGlow}" />
+    </RadialGradientBrush>
+</ResourceDictionary>

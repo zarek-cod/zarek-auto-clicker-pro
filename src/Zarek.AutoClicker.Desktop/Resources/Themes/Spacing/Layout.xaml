@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <Thickness x:Key="PageInset">26,20,26,22</Thickness>
+    <Thickness x:Key="HeroInset">23,16</Thickness>
+    <Thickness x:Key="CardInset">16,13</Thickness>
+    <Thickness x:Key="ControlInset">12,6</Thickness>
+    <Thickness x:Key="SidebarInset">13,14</Thickness>
+    <Thickness x:Key="FooterInset">19,10</Thickness>
+    <Thickness x:Key="AfterHero">0,0,0,13</Thickness>
+    <Thickness x:Key="AfterCard">0,0,0,11</Thickness>
+    <Thickness x:Key="AfterField">0,0,0,8</Thickness>
+    <Thickness x:Key="AfterTight">0,0,0,4</Thickness>
+    <Thickness x:Key="BeforeField">0,8,0,0</Thickness>
+    <Thickness x:Key="AfterIcon">0,0,8,0</Thickness>
+    <Thickness x:Key="BeforeIcon">8,0,0,0</Thickness>
+    <Thickness x:Key="FieldGap">0,0,6,0</Thickness>
+    <Thickness x:Key="CardGap">0,9,0,0</Thickness>
+    <Thickness x:Key="BorderLine">1</Thickness>
+    <Thickness x:Key="RightLine">0,0,1,0</Thickness>
+    <Thickness x:Key="BottomLine">0,0,0,1</Thickness>
+    <Thickness x:Key="TopLine">0,1,0,0</Thickness>
+    <Thickness x:Key="LeftAccent">2,0,0,0</Thickness>
+    <sys:Double x:Key="ControlHeight">34</sys:Double>
+    <sys:Double x:Key="IconSize">16</sys:Double>
+    <sys:Double x:Key="CardGutter">12</sys:Double>
+    <sys:Double x:Key="TwoColumnMin">730</sys:Double>
+</ResourceDictionary>

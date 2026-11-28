@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Zarek.AutoClicker.Core/Zarek.AutoClicker.Core.csproj" />
+  </ItemGroup>
+</Project>

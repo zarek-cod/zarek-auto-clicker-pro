@@ -1,0 +1,57 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Controls.StatusIndicator.StatusBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{DynamicResource GraphiteBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource TopLine}" Padding="{StaticResource FooterInset}">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+                <StackPanel Margin="0,0,20,0" MinWidth="104">
+                    <StackPanel Orientation="Horizontal" AutomationProperties.HelpText="{Binding Completion}" ToolTip="{Binding Completion}">
+                        <Ellipse Width="8" Height="8" Margin="{StaticResource AfterIcon}">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource CyanBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Live}" Value="True"><Setter Property="Fill" Value="{DynamicResource GreenBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Faulted}" Value="True"><Setter Property="Fill" Value="{DynamicResource RedBrush}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding State}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Version}" Style="{StaticResource Caption}" Margin="16,0,0,0" />
+                </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{StaticResource TextActions}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{Binding Actions}" Style="{StaticResource MetricValue}" />
+                </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{StaticResource TextPulses}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{Binding Pulses}" Style="{StaticResource MetricValue}" />
+                </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{StaticResource TextElapsed}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{Binding Elapsed}" Style="{StaticResource MetricValue}" />
+                </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{StaticResource TextMeasured}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{Binding Measured}" Style="{StaticResource MetricValue}" />
+                </StackPanel>
+            </WrapPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Command="{Binding Start}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{StaticResource TextStart}" Margin="{StaticResource AfterIcon}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Glyph}" Data="{StaticResource IconPlay}" Margin="{StaticResource AfterIcon}" />
+                        <TextBlock Text="{StaticResource TextStart}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding Stop}" Style="{StaticResource StopButton}" AutomationProperties.Name="{StaticResource TextStop}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Glyph}" Data="{StaticResource IconStop}" Margin="{StaticResource AfterIcon}" />
+                        <TextBlock Text="{StaticResource TextStop}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Compilar ZAREK", "type": "process", "command": "dotnet", "args": ["build", "Zarek.AutoClicker.sln"], "group": { "kind": "build", "isDefault": true }, "problemMatcher": "$msCompile" },
+    { "label": "Probar ZAREK", "type": "process", "command": "dotnet", "args": ["test", "Zarek.AutoClicker.sln"], "group": "test", "problemMatcher": "$msCompile" }
+  ]
+}

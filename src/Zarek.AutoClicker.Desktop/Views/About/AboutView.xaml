@@ -1,0 +1,33 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Views.About.AboutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Style="{StaticResource PageTitle}" Text="{StaticResource TextNavAbout}" Margin="{StaticResource AfterHero}" />
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Product.ProductName}" />
+                <TextBlock Text="{Binding Version}" Foreground="{DynamicResource CyanBrush}" FontFamily="{StaticResource NumericFont}" Margin="{StaticResource BeforeField}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextAboutIntro}" Margin="{StaticResource BeforeField}" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconShield}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextPrivacy}" />
+</StackPanel>
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextPrivacyText}" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconInfo}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextLegal}" />
+</StackPanel>
+                <TextBlock Text="{Binding Copyright}" Margin="{StaticResource AfterTight}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextLegalText}" Margin="{StaticResource AfterTight}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextLegalPending}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

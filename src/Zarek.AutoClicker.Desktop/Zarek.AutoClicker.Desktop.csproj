@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Zarek.AutoClicker.Desktop.Program</StartupObject>
+    <ApplicationIcon Condition="Exists('Resources/Assets/Branding/app.ico')">Resources/Assets/Branding/app.ico</ApplicationIcon>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <!-- WPF declara PerMonitorV2 antes de cargar la UI. Windows Forms solo proporciona el icono de bandeja. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ProductMetadata>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../config/product.json'))</ProductMetadata>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match('$(ProductMetadata)', '&quot;version&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Result('$1'))</Version>
+    <Product>$([System.Text.RegularExpressions.Regex]::Match('$(ProductMetadata)', '&quot;productName&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Result('$1'))</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Zarek.AutoClicker.Core/Zarek.AutoClicker.Core.csproj" />
+    <ProjectReference Include="../Zarek.AutoClicker.Engine/Zarek.AutoClicker.Engine.csproj" />
+    <ProjectReference Include="../Zarek.AutoClicker.Windows/Zarek.AutoClicker.Windows.csproj" />
+    <ProjectReference Include="../Zarek.AutoClicker.Storage/Zarek.AutoClicker.Storage.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources/Assets/Branding/*.png;Resources/Assets/Branding/*.ico" />
+    <InternalsVisibleTo Include="Zarek.AutoClicker.DesktopProbe" />
+    <None Include="../../legal/*" Link="legal/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

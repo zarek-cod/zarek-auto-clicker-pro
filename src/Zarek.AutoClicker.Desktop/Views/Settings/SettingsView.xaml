@@ -1,0 +1,32 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Views.Settings.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Style="{StaticResource PageTitle}" Text="{StaticResource TextNavSettings}" Margin="{StaticResource AfterTight}" />
+        <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextSettingsIntro}" Margin="{StaticResource AfterHero}" />
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconSettings}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextExperience}" />
+</StackPanel>
+                <CheckBox Style="{StaticResource Switch}" Content="{StaticResource TextTray}" IsChecked="{Binding MinimizeToTray}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextTrayHelp}" Margin="{StaticResource AfterField}" />
+                <CheckBox Style="{StaticResource Switch}" Content="{StaticResource TextAnimations}" IsChecked="{Binding Animations}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMotionHelp}" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconShield}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextPreferences}" />
+</StackPanel>
+                <TextBlock Style="{StaticResource Caption}" FontFamily="{StaticResource NumericFont}" Text="{Binding SettingsPath}" Margin="{StaticResource AfterField}" />
+                <WrapPanel>
+                    <Button Command="{Binding Restore}" Content="{StaticResource TextRestore}" Margin="{StaticResource AfterIcon}" />
+                    <Button Command="{Binding Delete}" Content="{StaticResource TextDelete}" Foreground="{DynamicResource RedBrush}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

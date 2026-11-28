@@ -1,0 +1,25 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Controls.TimeInput.TimeInput"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UniformGrid Columns="5">
+        <StackPanel Margin="{StaticResource FieldGap}">
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextHours}" Margin="{StaticResource AfterTight}" />
+            <TextBox Style="{StaticResource NumericField}" AutomationProperties.Name="horas" Text="{Binding Hours, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
+        </StackPanel>
+        <StackPanel Margin="{StaticResource FieldGap}">
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMinutes}" Margin="{StaticResource AfterTight}" />
+            <TextBox Style="{StaticResource NumericField}" AutomationProperties.Name="minutos" Text="{Binding Minutes, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
+        </StackPanel>
+        <StackPanel Margin="{StaticResource FieldGap}">
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextSeconds}" Margin="{StaticResource AfterTight}" />
+            <TextBox Style="{StaticResource NumericField}" AutomationProperties.Name="segundos" Text="{Binding Seconds, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
+        </StackPanel>
+        <StackPanel Margin="{StaticResource FieldGap}">
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMilliseconds}" Margin="{StaticResource AfterTight}" />
+            <TextBox Style="{StaticResource NumericField}" AutomationProperties.Name="milisegundos" Text="{Binding Milliseconds, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
+        </StackPanel>
+        <StackPanel>
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMicroseconds}" Margin="{StaticResource AfterTight}" />
+            <TextBox Style="{StaticResource NumericField}" AutomationProperties.Name="microsegundos" Text="{Binding Microseconds, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
+        </StackPanel>
+    </UniformGrid>
+</UserControl>

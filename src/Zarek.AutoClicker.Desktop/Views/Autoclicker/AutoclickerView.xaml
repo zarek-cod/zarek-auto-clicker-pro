@@ -1,0 +1,150 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Views.Autoclicker.AutoclickerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:layout="clr-namespace:Zarek.AutoClicker.Desktop.Controls.Navigation"
+    xmlns:time="clr-namespace:Zarek.AutoClicker.Desktop.Controls.TimeInput"
+    xmlns:capture="clr-namespace:Zarek.AutoClicker.Desktop.Controls.KeyCapture">
+    <StackPanel>
+        <Border Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderLine}"
+                CornerRadius="{StaticResource CardRadius}" Margin="{StaticResource AfterHero}">
+            <Grid>
+                <Border Background="{DynamicResource GlowBrush}" CornerRadius="{StaticResource CardRadius}" />
+                <Border Background="{DynamicResource HeroPattern}" CornerRadius="{StaticResource CardRadius}" />
+                <Grid Margin="{StaticResource HeroInset}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource PageTitle}" Text="{StaticResource TextNavClick}" />
+                        <Path Data="{StaticResource AccentRule}" Fill="{DynamicResource ElectricBrush}" HorizontalAlignment="Left" Margin="{StaticResource BeforeField}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextTargetRate}" HorizontalAlignment="Right" />
+                        <TextBlock FontFamily="{StaticResource NumericFont}" FontSize="{StaticResource FontMetric}" Foreground="{DynamicResource CyanBrush}"
+                                   Text="{Binding TargetHz}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+        <Border Style="{StaticResource NoticeCard}" BorderBrush="{DynamicResource RedBrush}" Visibility="{Binding HasError, Converter={StaticResource Visible}}">
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource RedBrush}" AutomationProperties.LiveSetting="Polite" />
+        </Border>
+        <layout:ResponsiveColumns>
+            <StackPanel IsEnabled="{Binding Editable}">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconClock}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextInterval}" />
+</StackPanel>
+                        <time:TimeInput DataContext="{Binding Interval}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextIntervalHelp}" Margin="{StaticResource BeforeField}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconMouse}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextAction}" />
+</StackPanel>
+                        <capture:KeyCapture Label="{StaticResource TextOutput}" Assigned="{Binding OutputLabel}" CaptureCommand="{Binding CaptureOutput}"
+                                            IsMouse="{Binding Mouse}" Capturing="{Binding CapturingOutput}" Margin="{StaticResource AfterField}" />
+                        <UniformGrid Columns="2" Margin="{StaticResource AfterField}" Visibility="{Binding Mouse, Converter={StaticResource Visible}}">
+                            <RadioButton GroupName="ClickKind" Content="{StaticResource TextSingle}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
+                                         IsChecked="{Binding Single}" />
+                            <RadioButton GroupName="ClickKind" Content="{StaticResource TextDouble}" Style="{StaticResource Option}" IsChecked="{Binding Double}" />
+                        </UniformGrid>
+                        <TextBlock Text="{StaticResource TextHold}" Margin="{StaticResource AfterTight}" />
+                        <time:TimeInput DataContext="{Binding Hold}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Expander AutomationProperties.Name="{StaticResource TextAdvanced}">
+                        <Expander.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconBolt}" />
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextAdvanced}" />
+                            </StackPanel>
+                        </Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{StaticResource TextDelay}" />
+                            <time:TimeInput DataContext="{Binding Delay}" Margin="{StaticResource AfterField}" />
+                            <TextBlock Text="{StaticResource TextLimit}" />
+                            <time:TimeInput DataContext="{Binding Limit}" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextLimitHelp}" Margin="{StaticResource BeforeField}" />
+                        </StackPanel>
+                    </Expander>
+                </Border>
+            </StackPanel>
+            <StackPanel>
+                <Border Style="{StaticResource Card}" IsEnabled="{Binding Editable}" Visibility="{Binding Mouse, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconTarget}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextPosition}" />
+</StackPanel>
+                        <UniformGrid Columns="2">
+                            <RadioButton GroupName="PositionMode" Content="{StaticResource TextFollow}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
+                                         IsChecked="{Binding Follow}" />
+                            <RadioButton GroupName="PositionMode" Content="{StaticResource TextFixed}" Style="{StaticResource Option}" IsChecked="{Binding Fixed}" />
+                        </UniformGrid>
+                        <StackPanel Margin="{StaticResource BeforeField}" Visibility="{Binding Fixed, Converter={StaticResource Visible}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Margin="{StaticResource FieldGap}">
+                                    <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextX}" />
+                                    <TextBox Style="{StaticResource NumericField}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{StaticResource TextX}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="{StaticResource FieldGap}">
+                                    <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextY}" />
+                                    <TextBox Style="{StaticResource NumericField}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{StaticResource TextY}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" VerticalAlignment="Bottom" Content="{StaticResource TextPick}" Command="{Binding Pick}" />
+                            </Grid>
+                            <CheckBox Content="{StaticResource TextLock}" Style="{StaticResource Switch}" IsChecked="{Binding Lock}" Margin="{StaticResource BeforeField}" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextPositionHelp}" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextLockHelp}" Foreground="{DynamicResource RedBrush}"
+                                       Margin="{StaticResource BeforeField}" Visibility="{Binding Lock, Converter={StaticResource Visible}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" IsEnabled="{Binding Editable}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconRepeat}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextRepetition}" />
+</StackPanel>
+                        <UniformGrid Columns="3">
+                            <RadioButton GroupName="Repeat" Content="{StaticResource TextUnlimited}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}" IsChecked="{Binding Continuous}" />
+                            <RadioButton GroupName="Repeat" Content="{StaticResource TextAmount}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}" IsChecked="{Binding Limited}" />
+                            <RadioButton GroupName="Repeat" Content="{StaticResource TextWhilePressed}" Style="{StaticResource Option}" IsChecked="{Binding WhilePressed}" />
+                        </UniformGrid>
+                        <TextBox Style="{StaticResource NumericField}" Text="{Binding Count, UpdateSourceTrigger=PropertyChanged}" Margin="{StaticResource BeforeField}"
+                                 Visibility="{Binding Limited, Converter={StaticResource Visible}}" AutomationProperties.Name="{StaticResource TextAmount}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextWhileHelp}" Margin="{StaticResource BeforeField}"
+                                   Visibility="{Binding WhilePressed, Converter={StaticResource Visible}}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" IsEnabled="{Binding Editable}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource SectionHeader}">
+    <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconKeyboard}" />
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextShortcuts}" />
+</StackPanel>
+                        <capture:KeyCapture Label="{StaticResource TextStart}" Assigned="{Binding StartLabel}" CaptureCommand="{Binding CaptureStart}"
+                                            IsMouse="{Binding StartMouse}" Capturing="{Binding CapturingStart}" Margin="{StaticResource AfterField}" />
+                        <capture:KeyCapture Label="{StaticResource TextStop}" Assigned="{Binding StopLabel}" CaptureCommand="{Binding CaptureStop}"
+                                            IsMouse="{Binding StopMouse}" Capturing="{Binding CapturingStop}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding DataContext.Arm, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Content="{Binding DataContext.ArmLabel, RelativeSource={RelativeSource AncestorType=Window}}" Margin="{StaticResource BeforeIcon}" VerticalAlignment="Center" MinWidth="90" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{StaticResource TextArmTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextArmHelp}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </layout:ResponsiveColumns>
+    </StackPanel>
+</UserControl>

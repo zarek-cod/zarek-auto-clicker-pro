@@ -1,0 +1,11 @@
+Reserva real de emergencia y conflicto con otro HWND: correctos.
+Sonda inactiva: 3,00 s; CPU 187,5 ms; memoria residente 108,6 MiB.
+Teclado, 100 ms: 30 acciones, 30/30 eventos de inicio/fin recibidos; p50 100,077 ms; p95 100,279 ms; 3032 ms; CPU 250,0 ms; residente 111,1 MiB.
+Teclado, 20 ms: 100 acciones, 100/100 eventos de inicio/fin recibidos; p50 20,055 ms; p95 20,135 ms; 2120 ms; CPU 171,9 ms; residente 110,8 MiB.
+Teclado, 5 ms: 240 acciones, 240/240 eventos de inicio/fin recibidos; p50 5,030 ms; p95 5,120 ms; 1335 ms; CPU 250,0 ms; residente 111,9 MiB.
+Ratón, clic doble fijo: 6 acciones, 12/12 eventos de inicio/fin recibidos; p50 42,673 ms; p95 60,630 ms; 671 ms; CPU 125,0 ms; residente 112,8 MiB.
+Ratón, bloqueo y liberación normal: 1 acciones, 1/1 eventos de inicio/fin recibidos; 384 ms; CPU 15,6 ms; residente 113,3 MiB.
+ClipCursor recuperó los límites previos tras completar la sesión.
+Pulsación interrumpida y cursor liberado al invocar la parada del motor.
+Observador Win32: 768 eventos inyectados reconocidos y descartados por la captura.
+Resultado: correcto

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.2" />
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <ProjectReference Include="../../src/Zarek.AutoClicker.Core/Zarek.AutoClicker.Core.csproj" />
+    <ProjectReference Include="../../src/Zarek.AutoClicker.Windows/Zarek.AutoClicker.Windows.csproj" />
+  </ItemGroup>
+</Project>

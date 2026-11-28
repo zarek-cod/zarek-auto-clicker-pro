@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="../Colors/Brushes.xaml" /></ResourceDictionary.MergedDictionaries>
+    <DrawingBrush x:Key="HeroPattern" Stretch="Uniform" AlignmentX="Right" Opacity="0.22">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Geometry="M0,77 L134,0 M28,96 L194,0 M66,110 L242,8 M120,110 L258,30 M165,110 L278,45 M207,110 L306,53">
+                <GeometryDrawing.Pen><Pen Thickness="1" Brush="{StaticResource ElectricBrush}" /></GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+</ResourceDictionary>
