@@ -60,4 +60,16 @@ public sealed class CaptureSelectionTests
         public override long TimestampFrequency => 1;
         public override long GetTimestamp() => Seconds;
     }
+
+    [TestMethod]
+    public void WheelCaptureConsumesAnImpulseAndNeverAssumesARelease()
+    {
+        var session = new CaptureSelection(SelectionMode.Shortcut, TimeProvider.System);
+        var binding = InputBinding.Wheel(WheelDirection.Down);
+        Assert.AreEqual(SelectionStatus.Pending,
+            session.Observe(new(binding, Modifiers.Shift, true, false, Injected: true)).Status);
+        var result = session.Observe(new(binding, Modifiers.Shift, true, false));
+        Assert.AreEqual(new SelectionResult(SelectionStatus.Assigned, true, binding with { Modifiers = Modifiers.Shift }), result);
+        Assert.AreEqual(SelectionStatus.Pending, session.Observe(new(binding, Modifiers.Shift, true, false)).Status);
+    }
 }

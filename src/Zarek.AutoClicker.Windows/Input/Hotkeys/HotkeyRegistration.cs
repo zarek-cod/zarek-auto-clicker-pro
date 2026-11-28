@@ -15,7 +15,7 @@ public sealed class HotkeyRegistration(nint window) : IDisposable
 
     public string? Probe(InputBinding binding)
     {
-        if (binding.Kind == InputKind.Mouse || binding.SameShortcut(InputBinding.Emergency) && EmergencyRegistered)
+        if (binding.IsPointer || binding.SameShortcut(InputBinding.Emergency) && EmergencyRegistered)
             return null;
         if (!Register(ProbeId, binding))
             return $"El atajo {Describe(binding)} no está disponible (Windows {Marshal.GetLastWin32Error()}).";
@@ -50,7 +50,8 @@ public sealed class HotkeyRegistration(nint window) : IDisposable
         if ((binding.Modifiers & Modifiers.Shift) != 0) description.Add("Shift");
         if ((binding.Modifiers & Modifiers.Alt) != 0) description.Add("Alt");
         if ((binding.Modifiers & Modifiers.Windows) != 0) description.Add("Windows");
-        description.Add(binding.Kind == InputKind.Mouse ? (MouseButton)binding.Code switch
+        description.Add(binding.Kind == InputKind.Wheel ? binding.Code == (int)WheelDirection.Up ? "Rueda arriba" : "Rueda abajo" :
+            binding.Kind == InputKind.Mouse ? (MouseButton)binding.Code switch
         {
             MouseButton.Left => "Clic izquierdo", MouseButton.Right => "Clic derecho",
             MouseButton.Middle => "Clic central", MouseButton.X1 => "Botón lateral 1",

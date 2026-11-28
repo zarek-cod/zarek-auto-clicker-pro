@@ -3,14 +3,15 @@ using Zarek.AutoClicker.Core.Contracts;
 
 namespace Zarek.AutoClicker.Engine.Safety;
 
-public sealed class SessionSafety : ISessionSafety
+public sealed class SessionSafety(Func<bool>? emergencyAvailable = null) : ISessionSafety
 {
     private readonly long maximumSilence = Stopwatch.Frequency * 2;
     private long heartbeat;
     private int allowed;
 
     public bool Available => Volatile.Read(ref allowed) != 0 &&
-        Stopwatch.GetTimestamp() - Interlocked.Read(ref heartbeat) <= maximumSilence;
+        Stopwatch.GetTimestamp() - Interlocked.Read(ref heartbeat) <= maximumSilence &&
+        (emergencyAvailable?.Invoke() ?? true);
 
     public void Enable()
     {

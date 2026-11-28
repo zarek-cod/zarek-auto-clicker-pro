@@ -30,6 +30,8 @@ internal static class Program
             return CursorWatchdog.Run(args);
         if (args.Length == 2 && args[0] == "--visual")
             return VisualEvidence.Run(args[1]);
+        if (args.Length == 2 && args[0] == "--timing")
+            return TimingEvidence.Run(args[1]);
         if (args.Length != 1)
             return 2;
 
@@ -207,6 +209,13 @@ internal static class Program
             output.Press(input);
         }
         public void Release(InputBinding input) => output.Release(input);
+        public void Scroll(WheelDirection direction)
+        {
+            Require(GetForegroundWindow() == window && cursor.Position == point,
+                "La rueda requiere la ventana local y el punto de prueba.");
+            Starts.Add(Stopwatch.GetTimestamp());
+            output.Scroll(direction);
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

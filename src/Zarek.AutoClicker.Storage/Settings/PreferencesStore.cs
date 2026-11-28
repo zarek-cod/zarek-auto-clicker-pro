@@ -6,7 +6,7 @@ namespace Zarek.AutoClicker.Storage.Settings;
 
 public sealed class PreferencesStore(string directory)
 {
-    private const int Version = 1;
+    private const int Version = 2;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web) { WriteIndented = true };
     private static readonly string RelativeDirectory = Path.Combine("ZAREK", "AutoClickerPro");
     private const string FileName = "preferences.json";
@@ -27,7 +27,7 @@ public sealed class PreferencesStore(string directory)
             var data = JsonSerializer.Deserialize<Document>(File.ReadAllText(PathToFile), Json);
             if (data?.Version > Version)
                 return (Product.Current.CreateDefaults(), "Hay preferencias de una versión posterior. Se conservarán hasta que las reemplaces o elimines.");
-            if (data?.Version != Version || data.Preferences?.Automation is null ||
+            if (data is null || data.Version < 1 || data.Preferences?.Automation is null ||
                 AutomationRules.Validate(data.Preferences.Automation, 5_000_000) is not null)
                 throw new JsonException();
             return (data.Preferences, null);

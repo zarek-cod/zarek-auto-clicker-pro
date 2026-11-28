@@ -87,6 +87,35 @@ public sealed class AutomationEngineTests
         return (new(factory, output, cursor), cursor, output, safety);
     }
 
+    [TestMethod]
+    public async Task SendsWheelStepsWithoutPressOrRelease()
+    {
+        var (engine, cursor, output, safety) = Create(() => new TestClock());
+        Assert.IsTrue(engine.Start(Options with { Output = InputBinding.Wheel(WheelDirection.Up), HoldUs = 0,
+            Position = PositionMode.Fixed, Point = new(-50, 12) }, safety, 500_000));
+        await WaitForEnd(engine);
+        Assert.AreEqual(3, output.Scrolls);
+        Assert.AreEqual(3L, engine.Snapshot.Pulses);
+        Assert.AreEqual(0, output.Releases);
+        Assert.IsFalse(output.FirstPress.Task.IsCompleted);
+        Assert.AreEqual(new ScreenPoint(-50, 12), cursor.Position);
+    }
+
+    [TestMethod]
+    public void SessionSafetyRequiresBothHeartbeatAndAnIndependentEmergencyMonitor()
+    {
+        var registered = true;
+        var safety = new SessionSafety(() => registered);
+        safety.Enable();
+        Assert.IsTrue(safety.Available);
+        registered = false;
+        safety.Beat();
+        Assert.IsFalse(safety.Available);
+        safety.Invalidate();
+        registered = true;
+        Assert.IsFalse(safety.Available);
+    }
+
     private static async Task WaitForEnd(AutomationEngine engine)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -112,14 +141,14 @@ public sealed class AutomationEngineTests
         public void Dispose() { }
     }
 
-    private sealed class TestCursor : ICursorControl, IDisposable
+    private sealed class TestCursor : ICursorControl, ICursorConfinement
     {
         public ScreenPoint Position { get; private set; }
         public bool Confined { get; private set; }
         public Action? Setup { get; set; }
         public bool Contains(ScreenPoint point) => true;
         public void Move(ScreenPoint point) => Position = point;
-        public IDisposable Confine(ScreenPoint point, Action verifySafety)
+        public ICursorConfinement Confine(ScreenPoint point, Action verifySafety)
         {
             Setup?.Invoke();
             verifySafety();
@@ -128,13 +157,16 @@ public sealed class AutomationEngineTests
             return this;
         }
         public void Dispose() => Confined = false;
+        public void Verify() { }
     }
 
     private sealed class TestOutput : IInputOutput
     {
         public TaskCompletionSource FirstPress { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int Releases { get; private set; }
+        public int Scrolls { get; private set; }
         public void Press(InputBinding input) => FirstPress.TrySetResult();
         public void Release(InputBinding input) => Releases++;
+        public void Scroll(WheelDirection direction) => Scrolls++;
     }
 }

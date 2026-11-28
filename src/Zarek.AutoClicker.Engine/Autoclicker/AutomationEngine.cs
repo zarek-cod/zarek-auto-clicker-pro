@@ -41,7 +41,7 @@ public sealed class AutomationEngine(
             var session = new CancellationTokenSource();
             cancellation = session;
             sessionTimestamp = Stopwatch.GetTimestamp();
-            snapshot = new(EngineState.Armed);
+            snapshot = new(EngineState.Armed, TargetHz: 1_000_000d / options.IntervalUs);
             worker = Task.Factory.StartNew(() => Run(options, safety, session), CancellationToken.None,
                 TaskCreationOptions.LongRunning, TaskScheduler.Default);
             return true;
@@ -54,7 +54,8 @@ public sealed class AutomationEngine(
         {
             if (cancellation is not null)
             {
-                if (requested == StopReason.None || reason == StopReason.Emergency || reason == StopReason.Safety)
+                if (requested == StopReason.None || reason == StopReason.Emergency ||
+                    reason == StopReason.Safety && requested != StopReason.Emergency)
                     requested = reason;
                 snapshot = snapshot with { State = EngineState.Stopping };
                 cancellation.Cancel();
@@ -74,7 +75,7 @@ public sealed class AutomationEngine(
             var due = clock.NowUs + options.DelayUs;
             Wait(due, clock, safety, token);
             var mouse = options.Output.Kind == InputKind.Mouse;
-            var fixedPosition = mouse && options.Position == PositionMode.Fixed;
+            var fixedPosition = options.Output.IsPointer && options.Position == PositionMode.Fixed;
             if (fixedPosition && !cursor.Contains(options.Point))
                 throw new InvalidOperationException("La posición fija está fuera de los monitores activos.");
             using var confinement = fixedPosition && options.LockCursor ? cursor.Confine(options.Point, Verify) : null;
@@ -86,7 +87,7 @@ public sealed class AutomationEngine(
             long scheduled = start;
             while (options.Repeat != RepeatMode.Count || actions < options.Count)
             {
-                Wait(Math.Min(scheduled, limit), clock, safety, token);
+                Wait(Math.Min(scheduled, limit), clock, safety, token, confinement);
                 var now = clock.NowUs;
                 if (now >= limit)
                     break;
@@ -100,7 +101,7 @@ public sealed class AutomationEngine(
                     break;
                 if (doubleClick)
                 {
-                    Wait(Math.Min(clock.NowUs + AutomationRules.DoubleGapUs, limit), clock, safety, token);
+                    Wait(Math.Min(clock.NowUs + AutomationRules.DoubleGapUs, limit), clock, safety, token, confinement);
                     if (clock.NowUs >= limit)
                         break;
                     if (!options.LockCursor && cursor.Position != secondPoint)
@@ -134,12 +135,18 @@ public sealed class AutomationEngine(
             bool Pulse()
             {
                 Verify();
+                if (options.Output.IsDiscrete)
+                {
+                    output.Scroll((WheelDirection)options.Output.Code);
+                    Mark(pulse: true);
+                    return true;
+                }
                 output.Press(options.Output);
                 bool complete;
                 try
                 {
                     var releaseAt = clock.NowUs + options.HoldUs;
-                    Wait(Math.Min(releaseAt, limit), clock, safety, token);
+                    Wait(Math.Min(releaseAt, limit), clock, safety, token, confinement);
                     complete = releaseAt <= limit;
                 }
                 finally
@@ -174,12 +181,14 @@ public sealed class AutomationEngine(
         }
     }
 
-    private static void Wait(long due, ISessionClock clock, ISessionSafety safety, CancellationToken token)
+    private static void Wait(long due, ISessionClock clock, ISessionSafety safety, CancellationToken token,
+        ICursorConfinement? confinement = null)
     {
         do
         {
             token.ThrowIfCancellationRequested();
             safety.Verify();
+            confinement?.Verify();
             var now = clock.NowUs;
             if (now >= due)
                 return;
