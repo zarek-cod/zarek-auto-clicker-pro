@@ -7,6 +7,31 @@ namespace Zarek.AutoClicker.Windows.Tests;
 public sealed class CaptureSelectionTests
 {
     [TestMethod]
+    public void UsesTheNativePointOrTheConfiguredKeyWithoutAcceptingInjectedEvents()
+    {
+        var current = new ScreenPoint(-1024, 900);
+        var chord = InputBinding.Key(0x76, modifiers: Modifiers.Control);
+        var key = new PhysicalEvent(InputBinding.Key(0x76, 0x41), Modifiers.Control, true, false);
+        var selection = new CaptureSelection(SelectionMode.Point, TimeProvider.System, chord,
+            () => current, point => point.X < 0);
+        Assert.AreEqual(SelectionStatus.Pending, selection.Observe(key with { Injected = true }).Status);
+        var rejected = selection.Observe(new(InputBinding.Mouse(MouseButton.Left), Modifiers.None, true, false, new(10, 20)));
+        Assert.AreEqual(SelectionStatus.Unreachable, rejected.Status);
+        var selected = selection.Observe(key);
+        Assert.AreEqual(SelectionStatus.Assigned, selected.Status);
+        Assert.AreEqual(current, selected.Point);
+    }
+
+    [TestMethod]
+    public void CursorRegionUsesPhysicalCoordinatesWithExclusiveRightAndBottomEdges()
+    {
+        var region = new Zarek.AutoClicker.Windows.Cursor.CursorRegion(-1320, -140, -1200, 200, true);
+        Assert.IsTrue(region.Contains(new(-1320, -140)));
+        Assert.IsTrue(region.Contains(new(-1201, 199)));
+        Assert.IsFalse(region.Contains(new(-1200, 0)));
+        Assert.IsFalse(region.Contains(new(-1300, 200)));
+    }
+    [TestMethod]
     public void IgnoresOpeningReleaseRepetitionAndInjectedInputs()
     {
         var session = new CaptureSelection(SelectionMode.Control, TimeProvider.System);

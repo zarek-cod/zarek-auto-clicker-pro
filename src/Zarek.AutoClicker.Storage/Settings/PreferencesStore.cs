@@ -8,7 +8,7 @@ namespace Zarek.AutoClicker.Storage.Settings;
 
 public sealed class PreferencesStore(string directory)
 {
-    private const int Version = 3;
+    private const int Version = 4;
     private static readonly string RelativeDirectory = Path.Combine("ZAREK", "AutoClickerPro");
     private const string FileName = "preferences.json";
     private static string DefaultDirectory => Path.Combine(
@@ -32,7 +32,10 @@ public sealed class PreferencesStore(string directory)
             if (data is null || data.Version < 1 || stored?.Automation is null ||
                 AutomationRules.Validate(stored.Automation, 5_000_000) is not null)
                 throw new JsonException();
-            var recovered = new Preferences(stored.Automation, stored.MinimizeToTray, stored.Animations, stored.ListenWhileOpen);
+            var positionShortcut = stored.PositionShortcut is { } binding && AutomationRules.ValidPositionShortcut(binding)
+                ? binding : (InputBinding?)null;
+            var recovered = new Preferences(stored.Automation, stored.MinimizeToTray, stored.Animations, stored.ListenWhileOpen,
+                PositionShortcut: positionShortcut);
             if (stored.MultiAction.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
                 return (recovered, null);
             try
@@ -82,5 +85,5 @@ public sealed class PreferencesStore(string directory)
     private sealed record Document(int Version, Preferences Preferences);
     private sealed record StoredDocument(int Version, StoredPreferences Preferences);
     private sealed record StoredPreferences(AutomationOptions Automation, bool MinimizeToTray = true,
-        bool Animations = true, bool ListenWhileOpen = false, JsonElement MultiAction = default);
+        bool Animations = true, bool ListenWhileOpen = false, JsonElement MultiAction = default, InputBinding? PositionShortcut = null);
 }

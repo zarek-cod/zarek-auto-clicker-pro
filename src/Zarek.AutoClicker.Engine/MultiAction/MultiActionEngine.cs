@@ -92,7 +92,7 @@ public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput ou
         }
     }
 
-    public bool PhysicalDown(InputBinding input)
+    public bool PhysicalDown(InputBinding input, bool fromControls = false)
     {
         lock (gate)
         {
@@ -102,6 +102,8 @@ public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput ou
             {
                 if (!action.Output!.Value.SameControl(input))
                     continue;
+                if (fromControls && !run.Acquired.ContainsKey(action.Id))
+                    return false;
                 // La bajada física seguirá su ruta normal. Su subida pasa a controlar la entrada.
                 if (run.PhysicalOwners.TryAdd(action.Id, 0) && run.Accepting)
                 {
@@ -139,7 +141,7 @@ public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput ou
         try
         {
             timer = clock();
-            schedule = new(timer, output, cursor, run.Safety, run.Cancellation.Token, run.PhysicalOwners, pointerAvailable,
+            schedule = new(timer, output, cursor, run.Safety, run.Cancellation.Token, run.PhysicalOwners, run.Acquired, pointerAvailable,
                 id =>
                 {
                     lock (gate)
@@ -242,6 +244,7 @@ public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput ou
         public AutoResetEvent Wake { get; } = new(false);
         public ConcurrentQueue<Command> Commands { get; } = new();
         public ConcurrentDictionary<Guid, byte> PhysicalOwners { get; } = new();
+        public ConcurrentDictionary<Guid, byte> Acquired { get; } = new();
         public Dictionary<Guid, MultiActionDefinition> Reserved { get; } = [];
         public HashSet<Guid> PendingStops { get; } = [];
         public bool Accepting { get; set; } = true;

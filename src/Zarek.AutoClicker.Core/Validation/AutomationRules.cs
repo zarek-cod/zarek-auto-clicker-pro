@@ -78,6 +78,10 @@ public static class AutomationRules
         return null;
     }
 
+    public static bool ValidPositionShortcut(InputBinding binding) =>
+        binding.Kind == InputKind.Keyboard && binding.Code != 0x1B && !binding.IsModifier &&
+        !binding.SameShortcut(InputBinding.Emergency) && IsValidInput(binding);
+
     public static bool IsValidInput(InputBinding input) =>
         (input.Modifiers & ~(Modifiers.Alt | Modifiers.Control | Modifiers.Shift | Modifiers.Windows)) == 0 &&
         input.Kind switch

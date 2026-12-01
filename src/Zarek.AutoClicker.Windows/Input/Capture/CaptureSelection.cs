@@ -1,14 +1,14 @@
-using System.Diagnostics;
 using Zarek.AutoClicker.Core.Models;
 
 namespace Zarek.AutoClicker.Windows.Input.Capture;
 
 public enum SelectionMode { Control, Shortcut, Point }
-public enum SelectionStatus { Pending, Cancelled, Assigned }
+public enum SelectionStatus { Pending, Cancelled, Assigned, Unreachable }
 public readonly record struct SelectionResult(SelectionStatus Status, bool Swallow = false,
     InputBinding Input = default, ScreenPoint Point = default);
 
-public sealed class CaptureSelection(SelectionMode mode, TimeProvider time)
+public sealed class CaptureSelection(SelectionMode mode, TimeProvider time, InputBinding? positionShortcut = null,
+    Func<ScreenPoint>? readCursor = null, Func<ScreenPoint, bool>? canSelect = null)
 {
     private readonly long started = time.GetTimestamp();
     private InputBinding? modifier;
@@ -24,8 +24,15 @@ public sealed class CaptureSelection(SelectionMode mode, TimeProvider time)
             return Finish(new(SelectionStatus.Cancelled, true));
 
         if (mode == SelectionMode.Point)
-            return value.Down && !value.Repeated && key == InputBinding.Mouse(MouseButton.Left)
-                ? Finish(new(SelectionStatus.Assigned, true, Point: value.Point)) : default;
+        {
+            if (!value.Down || value.Repeated) return default;
+            if (key == InputBinding.Mouse(MouseButton.Left))
+                return SelectPoint(value.Point);
+            if (positionShortcut is { } configured && configured.Modifiers == value.Modifiers &&
+                configured.SameControl(key) && readCursor is not null)
+                return SelectPoint(readCursor());
+            return default;
+        }
 
         if (key.IsModifier)
         {
@@ -42,6 +49,10 @@ public sealed class CaptureSelection(SelectionMode mode, TimeProvider time)
         var candidate = mode == SelectionMode.Shortcut ? value.Shortcut : key;
         return Finish(new(SelectionStatus.Assigned, value.Down, candidate));
     }
+
+    private SelectionResult SelectPoint(ScreenPoint point) => canSelect?.Invoke(point) == false
+        ? new(SelectionStatus.Unreachable, true, Point: point)
+        : Finish(new(SelectionStatus.Assigned, true, Point: point));
 
     private SelectionResult Finish(SelectionResult result)
     {

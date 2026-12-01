@@ -81,6 +81,7 @@ public sealed class AutomationEngine(
     {
         var terminal = StopReason.Completed;
         string? error = null;
+        int? windowsCode = null;
         try
         {
             using var clock = clockFactory();
@@ -108,7 +109,6 @@ public sealed class AutomationEngine(
                 if (fixedPosition && !options.LockCursor)
                     cursor.Move(options.Point);
                 var doubleClick = mouse && options.DoubleClick;
-                var secondPoint = doubleClick ? cursor.Position : default;
                 var began = clock.NowUs;
                 if (!Pulse())
                     break;
@@ -117,8 +117,8 @@ public sealed class AutomationEngine(
                     Wait(Math.Min(clock.NowUs + AutomationRules.DoubleGapUs, limit), clock, safety, token, confinement);
                     if (clock.NowUs >= limit)
                         break;
-                    if (!options.LockCursor && cursor.Position != secondPoint)
-                        cursor.Move(secondPoint);
+                    if (fixedPosition && !options.LockCursor)
+                        cursor.Move(options.Point);
                     if (!Pulse())
                         break;
                 }
@@ -177,6 +177,7 @@ public sealed class AutomationEngine(
         catch (Exception ex)
         {
             error = ex.Message;
+            windowsCode = (ex as NativeOperationException)?.WindowsCode;
             terminal = StopReason.Safety;
         }
         finally
@@ -189,7 +190,8 @@ public sealed class AutomationEngine(
                     State = error is null ? EngineState.Idle : EngineState.Faulted,
                     Reason = reason,
                     Elapsed = Stopwatch.GetElapsedTime(sessionTimestamp),
-                    Error = error
+                    Error = error,
+                    WindowsCode = windowsCode
                 };
                 cancellation = null;
                 session.Dispose();

@@ -192,6 +192,53 @@ public sealed class MultiActionEngineTests
         Assert.AreEqual(1L, engine.Snapshot.Actions.Single(x => x.Id == other.Id).Completed);
     }
 
+    [TestMethod]
+    public async Task DistinguishesOneMicrosecondFromAnUnlimitedClick()
+    {
+        var clock = new TestClock();
+        var device = new TestDevice(clock);
+        var engine = new MultiActionEngine(() => clock, device, device);
+        var click = Key('A', 5, 8_000, 9_001) with { Output = InputBinding.Mouse(MouseButton.Left), LimitUs = 1, Repeat = RepeatMode.Continuous };
+        Assert.IsNull(engine.Start(new([click]), [click.Id], new Safety(), 500_000));
+        await WaitFor(() => !engine.Busy);
+        var limited = engine.Snapshot.Actions.Single();
+        Assert.AreEqual(StopReason.Limit, limited.Reason);
+        Assert.AreEqual(1L, limited.LimitUs);
+        Assert.AreEqual(1L, limited.Pulses);
+        Assert.AreEqual(0L, limited.Completed);
+        CollectionAssert.AreEqual(new[] { "+", "-" }, device.Entries.Select(item => item.Event).ToArray());
+
+        var unlimited = click with { LimitUs = 0 };
+        Assert.IsNull(engine.Start(new([unlimited]), [unlimited.Id], new Safety(), 500_000));
+        try { await WaitFor(() => device.Entries.Count >= 12); }
+        finally { await engine.Stop(); }
+        var stopped = engine.Snapshot.Actions.Single();
+        Assert.AreEqual(StopReason.Requested, stopped.Reason);
+        Assert.AreEqual(0L, stopped.LimitUs);
+        Assert.IsGreaterThan(0L, stopped.Completed);
+        Assert.AreEqual(device.Entries.Count(item => item.Event == "+"), device.Entries.Count(item => item.Event == "-"));
+    }
+
+    [TestMethod]
+    public async Task AControlClickOverTheShellDoesNotTerminateAnUnacquiredMouseAction()
+    {
+        var clock = new TestClock(paused: true);
+        var device = new TestDevice(clock);
+        var engine = new MultiActionEngine(() => clock, device, device, _ => false);
+        var binding = InputBinding.Mouse(MouseButton.Left);
+        var click = Key('A') with { Output = binding };
+        Assert.IsNull(engine.Start(new([click]), [click.Id], new Safety(), 500_000));
+        try
+        {
+            await WaitFor(() => engine.Snapshot.Actions.Count == 1);
+            Assert.IsFalse(engine.PhysicalDown(binding, fromControls: true));
+            Assert.IsTrue(engine.IsActive(click.Id));
+            Assert.IsEmpty(device.Entries);
+        }
+        finally { await engine.Stop(); }
+        Assert.AreEqual(StopReason.Requested, engine.Snapshot.Actions.Single().Reason);
+    }
+
     private static async Task WaitFor(Func<bool> condition)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));

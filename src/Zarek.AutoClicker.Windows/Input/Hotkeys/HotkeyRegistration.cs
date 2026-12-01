@@ -5,27 +5,51 @@ using Zarek.AutoClicker.Windows.Interop;
 
 namespace Zarek.AutoClicker.Windows.Input.Hotkeys;
 
+public readonly record struct HotkeyProbeResult(string? Error, int? WindowsCode = null);
+
 public sealed class HotkeyRegistration(nint window) : IDisposable
 {
     public const int EmergencyId = 0x5A01;
     private const int ProbeId = 0x5A02;
+    private bool probeRegistered;
     public bool EmergencyRegistered { get; private set; }
     public bool SessionNotifications { get; } = Native.WTSRegisterSessionNotification(window, 0);
     public static long DoubleClickWindowUs => Native.GetDoubleClickTime() * 1000L;
 
-    public string? Probe(InputBinding binding)
+    public string? Probe(InputBinding binding) => Inspect(binding).Error;
+
+    public HotkeyProbeResult Inspect(InputBinding binding)
     {
         if (binding.IsPointer || binding.SameShortcut(InputBinding.Emergency) && EmergencyRegistered)
-            return null;
+            return default;
+        if (ReleaseProbe() is { Error: not null } pending)
+            return pending;
         if (!Register(ProbeId, binding))
         {
             var error = Marshal.GetLastWin32Error();
-            return error == 1409 ? $"Otra aplicación ya usa el atajo {Describe(binding)} (Windows {error})." :
-                $"El atajo {Describe(binding)} no está disponible (Windows {error}).";
+            return new(error == 1409 ? $"Windows tiene reservado {Describe(binding)} (código {error}). Elige otro atajo." :
+                $"Windows no pudo comprobar {Describe(binding)} (código {error}).", error);
         }
-        if (!Native.UnregisterHotKey(window, ProbeId))
-            return $"Windows no pudo liberar el atajo {Describe(binding)} ({Marshal.GetLastWin32Error()}).";
-        return null;
+        probeRegistered = true;
+        return ReleaseProbe();
+    }
+
+    private HotkeyProbeResult ReleaseProbe()
+    {
+        if (!probeRegistered)
+            return default;
+        if (Native.UnregisterHotKey(window, ProbeId))
+        {
+            probeRegistered = false;
+            return default;
+        }
+        var error = Marshal.GetLastWin32Error();
+        if (error == 1419) // ERROR_HOTKEY_NOT_REGISTERED: la reserva ya se liberó.
+        {
+            probeRegistered = false;
+            return default;
+        }
+        return new($"Windows no pudo liberar una comprobación temporal de ZAREK (código {error}).", error);
     }
 
     public string? ReserveEmergency()
@@ -90,6 +114,7 @@ public sealed class HotkeyRegistration(nint window) : IDisposable
 
     public void Dispose()
     {
+        _ = ReleaseProbe();
         ReleaseEmergency();
         if (SessionNotifications)
             Native.WTSUnRegisterSessionNotification(window);
