@@ -171,6 +171,7 @@ internal static class VisualEvidence
             await Layout();
             Save("05-capsula-en-captura");
             first.SetFeedback(CaptureFeedback.Assigned);
+            model.MultiAction.Cards[3].Name = "Botón de prueba";
             model.MultiAction.Cards[3].Output.ApplyCaptured(InputBinding.Mouse(MouseButton.Middle));
             await Layout();
             Save("06-boton-del-raton-asignado");
@@ -211,10 +212,13 @@ internal static class VisualEvidence
             shell.Height = 650;
             await Layout();
             Save("12-ventana-compacta");
-            shell.Width = 795;
-            shell.Height = 580;
-            await Layout();
-            Save("13-disposicion-reducida");
+            foreach (var scale in new[] { 1.25, 1.5, 2.0 })
+            {
+                shell.Width = Math.Min(1170, Math.Floor(1920 / scale));
+                shell.Height = Math.Min(990, Math.Floor(1080 / scale));
+                await Layout();
+                Save($"13-disposicion-dpi-{scale * 100:0}");
+            }
 
             static MultiActionDefinition Definition(string name, InputBinding output, long interval) =>
                 new(Guid.NewGuid(), name, Output: output, IntervalUs: interval);

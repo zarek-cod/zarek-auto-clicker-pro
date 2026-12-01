@@ -89,6 +89,7 @@
     <sys:String x:Key="TextMultiCardsSummary">Tarjetas / habilitadas / activas</sys:String>
     <sys:String x:Key="TextMultiActive">Activas</sys:String>
     <sys:String x:Key="TextMultiTarget">Objetivo</sys:String>
+    <sys:String x:Key="TextMultiEnabledTarget">Objetivo habilitadas</sys:String>
     <sys:String x:Key="TextMultiMeasured">Medida</sys:String>
     <sys:String x:Key="TextMultiAdd">Agregar acción</sys:String>
     <sys:String x:Key="TextMultiStartAll">Iniciar todas</sys:String>

@@ -20,7 +20,7 @@
                             <TextBlock Text="{Binding Active}" FontFamily="{StaticResource NumericFont}" Foreground="{DynamicResource GreenBrush}" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiTarget}" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiEnabledTarget}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding Target}" FontFamily="{StaticResource NumericFont}" Foreground="{DynamicResource CyanBrush}" />
                         </StackPanel>
                         <StackPanel>

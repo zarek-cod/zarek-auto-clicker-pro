@@ -92,9 +92,10 @@ internal sealed class SessionController : IDisposable
             if (!lastWasMulti)
                 return engine.Snapshot;
             var stats = multi.Snapshot;
+            var running = stats.Actions.Where(action => action.Active).ToArray();
             return new(stats.State, stats.Actions.Sum(action => action.Completed), stats.Actions.Sum(action => action.Pulses),
-                stats.Actions.Sum(action => action.MeasuredHz), stats.Elapsed, stats.Reason, stats.Error,
-                stats.Actions.Where(action => action.Active).Sum(action => action.TargetHz));
+                (running.Length > 0 ? running : stats.Actions).Sum(action => action.MeasuredHz),
+                stats.Elapsed, stats.Reason, stats.Error, running.Sum(action => action.TargetHz));
         }
     }
     public bool Armed => armed;

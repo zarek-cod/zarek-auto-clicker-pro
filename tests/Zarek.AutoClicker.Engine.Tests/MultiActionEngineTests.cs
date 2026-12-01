@@ -127,6 +127,22 @@ public sealed class MultiActionEngineTests
         Assert.IsTrue(device.Entries.Any(x => x.Input == b.Output && x.Event == "-"));
     }
 
+    [TestMethod]
+    public async Task WaitFailureAfterPressRestoresPointerConfinementAndReleases()
+    {
+        var clock = new TestClock(failWait: true);
+        var device = new TestDevice(clock);
+        var engine = new MultiActionEngine(() => clock, device, device);
+        var a = Key('A') with { Output = InputBinding.Mouse(MouseButton.Left), LockCursor = true,
+            Point = new(-190, 110), Position = PositionMode.Fixed };
+        Assert.IsNull(engine.Start(new([a]), [a.Id], new Safety(), 500_000));
+        await WaitFor(() => !engine.Busy);
+        CollectionAssert.AreEqual(new[] { "+", "-" }, device.Entries.Select(x => x.Event).ToArray());
+        Assert.IsFalse(device.Confined);
+        Assert.AreEqual(StopReason.Safety, engine.Snapshot.Reason);
+        Assert.AreEqual(EngineState.Faulted, engine.Snapshot.State);
+    }
+
     private static async Task WaitFor(Func<bool> condition)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
@@ -134,12 +150,13 @@ public sealed class MultiActionEngineTests
             await Task.Delay(4, timeout.Token);
     }
 
-    private sealed class TestClock(bool paused = false) : ISessionClock
+    private sealed class TestClock(bool paused = false, bool failWait = false) : ISessionClock
     {
         public long NowUs { get; private set; }
         public void WaitUntil(long deadlineUs, CancellationToken token) => throw new NotSupportedException();
         public void WaitUntil(long deadlineUs, CancellationToken token, WaitHandle wake)
         {
+            if (failWait) throw new InvalidOperationException("Falló la espera de prueba.");
             if (paused)
                 WaitHandle.WaitAny([token.WaitHandle, wake]);
             else
@@ -160,9 +177,22 @@ public sealed class MultiActionEngineTests
         public int FailPress { get; init; }
         public int FailRelease { get; init; }
         public ScreenPoint Position { get; private set; }
+        public bool Confined { get; private set; }
         public bool Contains(ScreenPoint point) => true;
         public void Move(ScreenPoint point) => Position = point;
-        public ICursorConfinement Confine(ScreenPoint point, Action verifySafety) => throw new NotSupportedException();
+        public ICursorConfinement Confine(ScreenPoint point, Action verifySafety)
+        {
+            verifySafety();
+            Move(point);
+            Confined = true;
+            return new Lease(this);
+        }
+
+        private sealed class Lease(TestDevice device) : ICursorConfinement
+        {
+            public void Verify() { }
+            public void Dispose() => device.Confined = false;
+        }
 
         public void Press(InputBinding input)
         {
