@@ -1,0 +1,29 @@
+﻿[
+    {
+        "Version":  "0.2.0 autocontenido",
+        "StartupMs":  938,
+        "Seconds":  5.01,
+        "CpuMs":  0,
+        "ResidentMiB":  148.06,
+        "PrivateMiB":  96.67,
+        "Threads":  16
+    },
+    {
+        "Version":  "0.2.0 ligero",
+        "StartupMs":  872,
+        "Seconds":  5.01,
+        "CpuMs":  0,
+        "ResidentMiB":  148.78,
+        "PrivateMiB":  97.54,
+        "Threads":  16
+    },
+    {
+        "Version":  "0.2.0 autocontenido",
+        "StartupMs":  864,
+        "Seconds":  5.01,
+        "CpuMs":  0,
+        "ResidentMiB":  167.88,
+        "PrivateMiB":  109.87,
+        "Threads":  16
+    }
+]
