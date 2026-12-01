@@ -20,6 +20,11 @@ public interface IInputOutput
 public sealed class InputAlreadyPressedException() : InvalidOperationException(
     "Suelta la tecla o el botón físico de esta acción antes de iniciarla de nuevo.");
 
+public sealed class NativeOperationException(string message, int windowsCode) : InvalidOperationException(message)
+{
+    public int WindowsCode { get; } = windowsCode;
+}
+
 public interface ICursorControl
 {
     ScreenPoint Position { get; }

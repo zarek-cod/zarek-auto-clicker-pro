@@ -59,10 +59,10 @@ public sealed record AutomationOptions(
     RepeatMode Repeat = RepeatMode.Continuous, int Count = 10);
 
 public sealed record Preferences(AutomationOptions Automation, bool MinimizeToTray = true, bool Animations = true,
-    bool ListenWhileOpen = false, MultiActionProfile? MultiAction = null);
+    bool ListenWhileOpen = false, MultiActionProfile? MultiAction = null, InputBinding? PositionShortcut = null);
 public enum EngineState { Idle, Armed, Running, Stopping, Faulted }
 public enum StopReason { None, Requested, Emergency, Limit, Completed, Safety, PhysicalConflict }
 
 public sealed record EngineSnapshot(EngineState State, long Actions = 0, long Pulses = 0,
     double MeasuredHz = 0, TimeSpan Elapsed = default, StopReason Reason = StopReason.None, string? Error = null,
-    double TargetHz = 0);
+    double TargetHz = 0, int? WindowsCode = null, long EventsSent = 0);

@@ -46,6 +46,17 @@
                        Visibility="{Binding HasError, Converter={StaticResource Visible}}" AutomationProperties.LiveSetting="Polite" />
             <TextBlock Text="{Binding WaitingFor}" TextWrapping="Wrap" Foreground="{DynamicResource CyanBrush}" Margin="{StaticResource AfterField}"
                        Visibility="{Binding HasWaitMessage, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding StopDetail}" TextWrapping="Wrap" Style="{StaticResource Caption}"
+                       Visibility="{Binding HasStopDetail, Converter={StaticResource Visible}}" />
+            <DockPanel Margin="{StaticResource AfterField}">
+                <Button DockPanel.Dock="Right" Content="{StaticResource TextClearRunLimit}" Command="{Binding ClearLimit}"
+                        Visibility="{Binding HasConfiguredLimit, Converter={StaticResource Visible}}" Margin="{StaticResource BeforeIcon}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LimitSummary}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{StaticResource TextLimitShortWarning}" TextWrapping="Wrap" Foreground="{DynamicResource RedBrush}"
+                               Visibility="{Binding LimitTooShort, Converter={StaticResource Visible}}" />
+                </StackPanel>
+            </DockPanel>
             <UniformGrid Columns="3" Margin="{StaticResource AfterTight}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiTarget}" />

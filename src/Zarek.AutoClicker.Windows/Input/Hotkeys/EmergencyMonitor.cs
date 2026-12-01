@@ -7,7 +7,7 @@ namespace Zarek.AutoClicker.Windows.Input.Hotkeys;
 
 public sealed class EmergencyMonitor : IDisposable
 {
-    private readonly TaskCompletionSource<string?> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<HotkeyProbeResult> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Action<StopReason> stop;
     private readonly Thread thread;
     private uint threadId;
@@ -22,14 +22,14 @@ public sealed class EmergencyMonitor : IDisposable
 
     public bool Available => Volatile.Read(ref available) != 0;
 
-    public static (EmergencyMonitor? Monitor, string? Error) Open(Action<StopReason> stop)
+    public static (EmergencyMonitor? Monitor, string? Error, int? WindowsCode) Open(Action<StopReason> stop)
     {
         var monitor = new EmergencyMonitor(stop);
-        if (monitor.ready.Task.Wait(TimeSpan.FromSeconds(2)) && monitor.ready.Task.Result is null && monitor.Available)
-            return (monitor, null);
-        var error = monitor.ready.Task.IsCompletedSuccessfully ? monitor.ready.Task.Result : null;
+        if (monitor.ready.Task.Wait(TimeSpan.FromSeconds(2)) && monitor.ready.Task.Result.Error is null && monitor.Available)
+            return (monitor, null, null);
+        var failure = monitor.ready.Task.IsCompletedSuccessfully ? monitor.ready.Task.Result : default;
         monitor.Dispose();
-        return (null, error ?? "La supervisión de emergencia no respondió a tiempo.");
+        return (null, failure.Error ?? "La supervisión de emergencia no respondió a tiempo.", failure.WindowsCode);
     }
 
     private void Listen()
@@ -49,18 +49,19 @@ public sealed class EmergencyMonitor : IDisposable
                 return;
             if (!input.StartKeyboardOnly())
             {
-                ready.TrySetResult("Windows no permitió vigilar la parada de emergencia física.");
+                ready.TrySetResult(new("Windows no permitió vigilar la parada de emergencia física."));
                 return;
             }
             registered = Native.RegisterHotKey(0, HotkeyRegistration.EmergencyId,
                 (uint)combination.Modifiers | 0x4000, (uint)combination.Code);
             if (!registered)
             {
-                ready.TrySetResult($"No se pudo registrar {HotkeyRegistration.Describe(combination)} (Windows {Marshal.GetLastWin32Error()}).");
+                var windowsCode = Marshal.GetLastWin32Error();
+                ready.TrySetResult(new($"No se pudo registrar {HotkeyRegistration.Describe(combination)} (Windows {windowsCode}).", windowsCode));
                 return;
             }
             Volatile.Write(ref available, 1);
-            ready.TrySetResult(null);
+            ready.TrySetResult(default);
             while (Volatile.Read(ref closing) == 0 && Native.GetMessage(out var message, 0, 0, 0) > 0)
             {
                 if (message.Message == 0x0312 && message.WParam == HotkeyRegistration.EmergencyId)
@@ -71,12 +72,12 @@ public sealed class EmergencyMonitor : IDisposable
         }
         catch (Exception error)
         {
-            ready.TrySetResult($"Falló la supervisión de emergencia ({error.GetType().Name}).");
+            ready.TrySetResult(new($"Falló la supervisión de emergencia ({error.GetType().Name})."));
             Trip(StopReason.Safety);
         }
         finally
         {
-            ready.TrySetResult("Se cerró el registro de emergencia.");
+            ready.TrySetResult(new("Se cerró el registro de emergencia."));
             if (registered)
                 Native.UnregisterHotKey(0, HotkeyRegistration.EmergencyId);
             Trip(StopReason.Safety);

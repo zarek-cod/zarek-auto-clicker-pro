@@ -5,6 +5,7 @@ using Zarek.AutoClicker.Core.Models.MultiAction;
 using Zarek.AutoClicker.Core.Validation.MultiAction;
 using Zarek.AutoClicker.Storage.MultiAction;
 using Zarek.AutoClicker.Storage.Settings;
+using Zarek.AutoClicker.Storage.Diagnostics;
 
 namespace Zarek.AutoClicker.Core.Tests;
 
@@ -12,6 +13,48 @@ namespace Zarek.AutoClicker.Core.Tests;
 public sealed class MultiActionRulesTests
 {
     private static MultiActionDefinition Action(string name, InputBinding input) => new(Guid.NewGuid(), name, Output: input);
+
+    [TestMethod]
+    public void V3PreferencesPreserveOneMicrosecondAndUnlimitedActionsAndSaveThePickerShortcut()
+    {
+        var directory = Directory.CreateTempSubdirectory("zarek-v3-");
+        try
+        {
+            var store = new PreferencesStore(directory.FullName);
+            var positive = Action("Finita", InputBinding.Mouse(MouseButton.Left)) with { IntervalUs = 9_001, LimitUs = 1 };
+            var unlimited = Action("Ilimitada", InputBinding.Key(0x43));
+            store.Save(Product.Current.CreateDefaults() with { MultiAction = new([positive, unlimited]) });
+            var json = JsonNode.Parse(File.ReadAllText(store.PathToFile))!;
+            json["version"] = 3;
+            json["preferences"]!.AsObject().Remove("positionShortcut");
+            File.WriteAllText(store.PathToFile, json.ToJsonString());
+            var (migrated, notice) = store.Load();
+            Assert.IsNull(notice);
+            Assert.IsNull(migrated.PositionShortcut);
+            CollectionAssert.AreEqual(new[] { positive, unlimited }, migrated.MultiAction!.Actions.ToArray());
+            var chord = InputBinding.Key(0x75, modifiers: Modifiers.Alt);
+            store.Save(migrated with { PositionShortcut = chord });
+            Assert.AreEqual(chord, store.Load().Value.PositionShortcut);
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    [TestMethod]
+    public void KeepsOnlyTwoBoundedDiagnosticFiles()
+    {
+        var directory = Directory.CreateTempSubdirectory("zarek-log-");
+        try
+        {
+            var log = new DiagnosticLog(directory.FullName);
+            for (var i = 0; i < 3000; i++)
+                log.Record("Comprobación de atajo", 1409);
+            var files = directory.GetFiles("*.log");
+            Assert.HasCount(2, files);
+            Assert.IsTrue(files.All(file => file.Length <= 64 * 1024));
+            StringAssert.Contains(File.ReadAllText(Path.Combine(directory.FullName, DiagnosticLog.FileName)), "Windows 1409");
+        }
+        finally { directory.Delete(recursive: true); }
+    }
 
     [TestMethod]
     public void DistinguishesShortIntervalsFromAConflictingHoldOrDoubleClick()

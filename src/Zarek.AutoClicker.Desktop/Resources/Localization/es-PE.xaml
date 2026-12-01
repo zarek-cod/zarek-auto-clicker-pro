@@ -109,4 +109,12 @@
     <sys:String x:Key="TextMultiClear">Borrar asignación</sys:String>
     <sys:String x:Key="TextMultiAdvanced">Opciones avanzadas</sys:String>
     <sys:String x:Key="TextMultiPointer">Configuración del ratón</sys:String>
+    <sys:String x:Key="TextPositionShortcut">Atajo del selector de posición</sys:String>
+    <sys:String x:Key="TextPositionShortcutHelp">Solo actúa mientras la mira está abierta. Borrar restaura Intro. Esc cancela la selección.</sys:String>
+    <sys:String x:Key="TextClearRunLimit">Quitar límite</sys:String>
+    <sys:String x:Key="TextLimitShortWarning">Este límite puede vencer antes de que termine la primera acción.</sys:String>
+    <sys:String x:Key="TextDiagnostics">Diagnóstico técnico</sys:String>
+    <sys:String x:Key="TextDiagnosticsRefresh">Actualizar</sys:String>
+    <sys:String x:Key="TextDiagnosticsCopy">Copiar diagnóstico</sys:String>
+    <sys:String x:Key="TextDiagnosticsHelp">Se guardan errores técnicos en dos registros locales. Los registros excluyen el historial de teclas y los nombres de las tarjetas.</sys:String>
 </ResourceDictionary>

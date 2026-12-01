@@ -48,8 +48,9 @@ public sealed class SendInputOutput : IInputOutput
     {
         if (Native.SendInput(1, ref input, InputSize) == 1)
             return;
-        throw new InvalidOperationException(
-            $"Windows rechazó la entrada ({action}, código {Marshal.GetLastWin32Error()}). Comprueba los permisos del destino.");
+        var code = Marshal.GetLastWin32Error();
+        throw new NativeOperationException(
+            $"Windows rechazó la entrada ({action}, código {code}). Comprueba si el destino admite entradas simuladas.", code);
     }
 
     private static Native.Input Keyboard(InputBinding binding, bool up)

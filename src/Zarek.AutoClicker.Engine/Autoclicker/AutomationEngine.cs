@@ -81,6 +81,7 @@ public sealed class AutomationEngine(
     {
         var terminal = StopReason.Completed;
         string? error = null;
+        int? windowsCode = null;
         try
         {
             using var clock = clockFactory();
@@ -108,7 +109,6 @@ public sealed class AutomationEngine(
                 if (fixedPosition && !options.LockCursor)
                     cursor.Move(options.Point);
                 var doubleClick = mouse && options.DoubleClick;
-                var secondPoint = doubleClick ? cursor.Position : default;
                 var began = clock.NowUs;
                 if (!Pulse())
                     break;
@@ -117,8 +117,8 @@ public sealed class AutomationEngine(
                     Wait(Math.Min(clock.NowUs + AutomationRules.DoubleGapUs, limit), clock, safety, token, confinement);
                     if (clock.NowUs >= limit)
                         break;
-                    if (!options.LockCursor && cursor.Position != secondPoint)
-                        cursor.Move(secondPoint);
+                    if (fixedPosition && !options.LockCursor)
+                        cursor.Move(options.Point);
                     if (!Pulse())
                         break;
                 }
@@ -151,10 +151,11 @@ public sealed class AutomationEngine(
                 if (options.Output.IsDiscrete)
                 {
                     output.Scroll((WheelDirection)options.Output.Code);
-                    Mark(pulse: true);
+                    Mark(pulse: true, sent: true);
                     return true;
                 }
                 output.Press(options.Output);
+                Mark(sent: true);
                 bool complete;
                 try
                 {
@@ -167,7 +168,7 @@ public sealed class AutomationEngine(
                     if (Volatile.Read(ref physicalOwner) == 0)
                     {
                         output.Release(options.Output);
-                        Mark(pulse: true);
+                        Mark(pulse: true, sent: true);
                     }
                 }
                 return complete;
@@ -177,6 +178,7 @@ public sealed class AutomationEngine(
         catch (Exception ex)
         {
             error = ex.Message;
+            windowsCode = (ex as NativeOperationException)?.WindowsCode;
             terminal = StopReason.Safety;
         }
         finally
@@ -189,7 +191,8 @@ public sealed class AutomationEngine(
                     State = error is null ? EngineState.Idle : EngineState.Faulted,
                     Reason = reason,
                     Elapsed = Stopwatch.GetElapsedTime(sessionTimestamp),
-                    Error = error
+                    Error = error,
+                    WindowsCode = windowsCode
                 };
                 cancellation = null;
                 session.Dispose();
@@ -212,7 +215,7 @@ public sealed class AutomationEngine(
         } while (true);
     }
 
-    private void Mark(EngineState? state = null, long? actions = null, bool pulse = false, double? hz = null)
+    private void Mark(EngineState? state = null, long? actions = null, bool pulse = false, double? hz = null, bool sent = false)
     {
         lock (gate)
         {
@@ -221,6 +224,7 @@ public sealed class AutomationEngine(
                 State = snapshot.State == EngineState.Stopping ? EngineState.Stopping : state ?? snapshot.State,
                 Actions = actions ?? snapshot.Actions,
                 Pulses = snapshot.Pulses + (pulse ? 1 : 0),
+                EventsSent = snapshot.EventsSent + (sent ? 1 : 0),
                 MeasuredHz = hz ?? snapshot.MeasuredHz
             };
         }

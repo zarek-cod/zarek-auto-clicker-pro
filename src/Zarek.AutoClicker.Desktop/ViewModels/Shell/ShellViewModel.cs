@@ -4,11 +4,15 @@ using System.Windows;
 using System.Windows.Threading;
 using Zarek.AutoClicker.Core.Models;
 using Zarek.AutoClicker.Core.Models.MultiAction;
+using Zarek.AutoClicker.Core.Validation;
 using Zarek.AutoClicker.Desktop.Services;
 using Zarek.AutoClicker.Desktop.Services.Navigation;
 using Zarek.AutoClicker.Desktop.ViewModels.Autoclicker;
+using Zarek.AutoClicker.Desktop.ViewModels.Diagnostics;
 using Zarek.AutoClicker.Desktop.ViewModels.MultiAction;
 using Zarek.AutoClicker.Storage.Settings;
+using Zarek.AutoClicker.Storage.Diagnostics;
+using Zarek.AutoClicker.Windows.Input.Capture;
 
 namespace Zarek.AutoClicker.Desktop.ViewModels.Shell;
 
@@ -29,6 +33,23 @@ public sealed class ShellViewModel : Observable
         var (value, notice) = store.Load();
         preferences = value;
         Notifications.Show(notice);
+        var technicalLog = new DiagnosticLog(Path.GetDirectoryName(store.PathToFile)!);
+        session.TechnicalError += technicalLog.Record;
+        Diagnostics = new(session, Notifications, () => ListeningLabel);
+        var defaultPick = InputBinding.Key(0x0D);
+        session.PositionShortcut = value.PositionShortcut ?? defaultPick;
+        PositionShortcut = new(session, SelectionMode.Shortcut, () => session.PositionShortcut, input =>
+        {
+            if (input is { } binding && !AutomationRules.ValidPositionShortcut(binding))
+            {
+                Notifications.Show("Elige un atajo de teclado distinto de Esc y de la parada de emergencia.");
+                return false;
+            }
+            session.PositionShortcut = input ?? defaultPick;
+            Write(preferences with { PositionShortcut = input });
+            return true;
+        }, () => session.Foreground && !session.Armed && !session.Busy);
+        session.StateChanged += PositionShortcut.Refresh;
         flush = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(400) };
         flush.Tick += (_, _) => Flush();
         Autoclicker = new(session, value.Automation, automation => Write(preferences with { Automation = automation }));
@@ -80,6 +101,8 @@ public sealed class ShellViewModel : Observable
     public Notifications Notifications { get; } = new();
     public AutoclickerViewModel Autoclicker { get; }
     public MultiActionViewModel MultiAction { get; }
+    public BindingSlot PositionShortcut { get; }
+    public DiagnosticViewModel Diagnostics { get; }
     public Command Start { get; }
     public Command Stop { get; }
     public Command Arm { get; }
@@ -232,6 +255,8 @@ public sealed class ShellViewModel : Observable
             Write(defaults);
         Autoclicker.Set(defaults.Automation);
         MultiAction.Load(MultiActionProfile.Empty);
+        session.PositionShortcut = defaults.PositionShortcut ?? InputBinding.Key(0x0D);
+        PositionShortcut.Refresh();
         Notify(string.Empty);
         Notifications.Show(delete ? "Se eliminaron las preferencias locales." : "Se restauraron los valores iniciales.");
     }

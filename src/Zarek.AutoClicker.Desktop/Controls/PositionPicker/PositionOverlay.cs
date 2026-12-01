@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -13,7 +14,7 @@ namespace Zarek.AutoClicker.Desktop.Controls.PositionPicker;
 
 internal sealed class PositionOverlay
 {
-    private readonly List<Window> windows = [];
+    private readonly List<HwndSource> windows = [];
 
     public void Show(string instruction)
     {
@@ -30,7 +31,9 @@ internal sealed class PositionOverlay
             badge.SetResourceReference(Border.PaddingProperty, "CardInset");
             badge.SetResourceReference(Border.CornerRadiusProperty, "CardRadius");
             badge.SetResourceReference(Border.MarginProperty, "PageInset");
-            var layer = new Grid { Background = Brushes.Transparent };
+            var layer = new Grid { Focusable = false, Cursor = Cursors.Cross };
+            layer.SetResourceReference(Panel.BackgroundProperty, "OverlayBrush");
+            layer.SetResourceReference(TextElement.FontFamilyProperty, "BodyFont");
             var cursorLayer = new Canvas { IsHitTestVisible = false };
             var cross = new Path { Width = 34, Height = 34, Stretch = Stretch.Uniform, StrokeThickness = 2,
                 Visibility = Visibility.Collapsed };
@@ -49,27 +52,31 @@ internal sealed class PositionOverlay
                 cross.Visibility = Visibility.Visible;
             };
             layer.MouseLeave += (_, _) => cross.Visibility = Visibility.Collapsed;
-            var window = new Window
-            {
-                WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, AllowsTransparency = true,
-                ShowActivated = false, ShowInTaskbar = false, Topmost = true,
-                Cursor = Cursors.Cross, Content = layer, Focusable = false
-            };
-            window.SetResourceReference(Window.BackgroundProperty, "OverlayBrush");
-            window.SetResourceReference(Window.FontFamilyProperty, "BodyFont");
             var bounds = screen.Bounds;
-            windows.Add(window);
-            window.SourceInitialized += (_, _) =>
-                OverlayPlacement.Place(new WindowInteropHelper(window).Handle, bounds.X, bounds.Y, bounds.Width, bounds.Height);
-            window.Show();
-            OverlayPlacement.Place(new WindowInteropHelper(window).Handle, bounds.X, bounds.Y, bounds.Width, bounds.Height);
+            var surface = new HwndSource(new HwndSourceParameters("Mira de ZAREK", bounds.Width, bounds.Height)
+            {
+                PositionX = bounds.X, PositionY = bounds.Y,
+                WindowStyle = OverlayPlacement.PopupStyle, ExtendedWindowStyle = OverlayPlacement.NoActivateStyle,
+                UsesPerPixelOpacity = true
+            });
+            windows.Add(surface);
+            surface.AddHook(PreventActivation);
+            surface.RootVisual = layer;
+            OverlayPlacement.Show(surface.Handle, bounds.X, bounds.Y, bounds.Width, bounds.Height);
         }
+    }
+
+    private static nint PreventActivation(nint window, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        if (message != 0x0021) return 0;
+        handled = true;
+        return 3; // WM_MOUSEACTIVATE: MA_NOACTIVATE.
     }
 
     public void Close()
     {
         foreach (var window in windows)
-            window.Close();
+            window.Dispose();
         windows.Clear();
     }
 }

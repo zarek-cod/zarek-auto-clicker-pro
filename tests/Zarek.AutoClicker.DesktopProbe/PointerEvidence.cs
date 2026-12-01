@@ -20,7 +20,7 @@ namespace Zarek.AutoClicker.DesktopProbe;
 
 internal static class PointerEvidence
 {
-    public static int Run(string path, bool hardware = false)
+    public static int Run(string path, bool hardware = false, bool critical = false)
     {
         var app = new Application();
         var target = new Window
@@ -40,7 +40,7 @@ internal static class PointerEvidence
             try
             {
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                await Measure(target, rows, hardware);
+                await Measure(target, rows, hardware, critical);
             }
             catch (Exception error) { failure = error.Message; }
             File.WriteAllText(path, JsonSerializer.Serialize(new { rows, failure }, new JsonSerializerOptions { WriteIndented = true }));
@@ -49,7 +49,7 @@ internal static class PointerEvidence
         return app.Run(target);
     }
 
-    private static async Task Measure(Window target, List<object> rows, bool hardware)
+    private static async Task Measure(Window target, List<object> rows, bool hardware, bool critical)
     {
         var hwnd = new WindowInteropHelper(target).Handle;
         target.Activate();
@@ -123,8 +123,10 @@ internal static class PointerEvidence
             cursor.Move(center);
             await Trial("Seguir cursor", [Action("Izquierdo", InputBinding.Mouse(MouseButton.Left), 100_000, 5_000, 9)],
                 interrupt: async () => { await Until(() => received.Count(x => x.Down) >= 3); cursor.Move(second); });
+            if (critical)
+                await CriticalCases();
             registration.ReleaseEmergency();
-            await PointerButtonEvidence.Run(target, rows, () => received.Count(x => x.Down), received.Clear);
+            await PointerButtonEvidence.Run(target, rows, () => received.Count(x => x.Down), received.Clear, critical: critical);
         }
         finally
         {
@@ -134,7 +136,66 @@ internal static class PointerEvidence
             if (GetForegroundWindow() == hwnd) cursor.Move(origin);
         }
 
-        async Task Trial(string title, MultiActionDefinition[] actions, Func<Task>? interrupt = null)
+        async Task CriticalCases()
+        {
+            var bounds = new Rect(target.Left, target.Top, target.Width, target.Height);
+            var click = Action("Izquierdo", InputBinding.Mouse(MouseButton.Left), 9_001, 8_000, 32);
+            await Trial("Izquierdo 9 ms + 1 µs, pulsación 8 ms", [click]);
+            await Trial("Límite 1 µs", [click with { LimitUs = 1, Repeat = RepeatMode.Continuous }], expected: 1,
+                actionReason: StopReason.Limit);
+            await Trial("Sin límite y repeticiones ilimitadas", [click with { Repeat = RepeatMode.Continuous }],
+                interrupt: async () => { await Until(() => received.Count(x => x.Down) >= 12); await engine.Stop(); },
+                expected: -1, actionReason: StopReason.Requested);
+
+            foreach (var presentation in new[] { "Normal", "Maximizada", "Pantalla completa sin bordes" })
+            {
+                target.WindowState = WindowState.Normal;
+                if (presentation == "Pantalla completa sin bordes")
+                {
+                    target.WindowStyle = WindowStyle.None;
+                    target.ResizeMode = ResizeMode.NoResize;
+                    target.Left = target.Top = 0;
+                    target.Width = SystemParameters.PrimaryScreenWidth;
+                    target.Height = SystemParameters.PrimaryScreenHeight;
+                }
+                if (presentation == "Maximizada")
+                    target.WindowState = WindowState.Maximized;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var point = Screen(target, target.ActualWidth / 2, target.ActualHeight / 2);
+                var outside = Screen(target, target.ActualWidth / 2 + 30, target.ActualHeight / 2);
+                cursor.Move(point);
+                var originalRegion = Clip();
+                // Este confinamiento pertenece a la ventana de prueba y usa el supervisor de producción.
+                safety.Enable();
+                using (cursor.Confine(point, safety.Verify))
+                {
+                    var allowed = Clip();
+                    var follow = click with { Count = 4 };
+                    await Trial($"{presentation} · Seguir cursor con restricción", [follow]);
+                    var fixedClick = follow with { Position = PositionMode.Fixed, Point = point };
+                    await Trial($"{presentation} · Punto permitido con restricción", [fixedClick]);
+                    await Trial($"{presentation} · Punto inaccesible con restricción", [fixedClick with { Point = outside }],
+                        expected: 0, mustFail: true);
+                    await Trial($"{presentation} · Bloqueo adicional rechazado", [fixedClick with { LockCursor = true }],
+                        expected: 0, mustFail: true);
+                    if (Clip() != allowed)
+                        throw new InvalidOperationException("La automatización alteró la restricción de la ventana receptora.");
+                }
+                if (Clip() != originalRegion)
+                    throw new InvalidOperationException("El supervisor no recuperó el área original del cursor.");
+            }
+            target.WindowState = WindowState.Normal;
+            target.WindowStyle = WindowStyle.SingleBorderWindow;
+            target.ResizeMode = ResizeMode.CanResize;
+            target.Left = bounds.Left;
+            target.Top = bounds.Top;
+            target.Width = bounds.Width;
+            target.Height = bounds.Height;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        }
+
+        async Task Trial(string title, MultiActionDefinition[] actions, Func<Task>? interrupt = null,
+            int? expected = null, StopReason? actionReason = null, bool mustFail = false)
         {
             received.Clear();
             output.Reset();
@@ -159,9 +220,14 @@ internal static class PointerEvidence
             rows.Add(new { title, error = error ?? engine.Snapshot.Error, reason = engine.Snapshot.Reason.ToString(),
                 results, releases = output.NativeReleases });
             var interrupted = engine.Snapshot.Reason == StopReason.Emergency;
+            int ExpectedCount(int requested, int actual) => expected == -1 ? actual : expected ?? (interrupted ? 1 : requested);
             if (error is not null || engine.Snapshot.Error is not null ||
-                results.Any(item => item.down != (interrupted ? 1 : item.requested) ||
-                    item.up != (item.wheel ? 0 : interrupted ? 1 : item.requested)))
+                results.Any(item => item.down != ExpectedCount(item.requested, item.down) ||
+                    item.up != (item.wheel ? 0 : ExpectedCount(item.requested, item.down)) ||
+                    actionReason is { } reason && item.stats?.Reason != reason ||
+                    actionReason == StopReason.Limit && item.stats?.Completed != 0 ||
+                    expected == -1 && (item.down < 12 || item.stats?.Completed < 11) ||
+                    mustFail && item.stats?.Error is null))
                 throw new InvalidOperationException($"La ventana local recibió una cantidad incorrecta de eventos en {title}.");
             if (title == "Seguir cursor" && results[0].locations?.Length != 2)
                 throw new InvalidOperationException("El receptor no recibió clics en las dos posiciones del cursor.");

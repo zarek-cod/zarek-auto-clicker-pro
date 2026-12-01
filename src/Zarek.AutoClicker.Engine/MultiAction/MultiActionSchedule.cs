@@ -8,7 +8,7 @@ namespace Zarek.AutoClicker.Engine.MultiAction;
 
 internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput output, ICursorControl cursor,
     ISessionSafety safety, CancellationToken cancellation, ConcurrentDictionary<Guid, byte> physicalOwners,
-    Func<ScreenPoint, bool>? pointerAvailable, Action<Guid> finished)
+    ConcurrentDictionary<Guid, byte> acquired, Func<ScreenPoint, bool>? pointerAvailable, Action<Guid> finished)
 {
     private enum Step { Release, Expire, Begin, Second }
     private sealed record Entry(ActionRun Action, Step Step, long Due);
@@ -93,14 +93,13 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         {
             if (action.Options.Output.IsPointer)
             {
-                var point = action.Options.Position == PositionMode.Fixed ? action.Options.Point :
-                    second ? action.DoublePoint : cursor.Position;
+                var point = action.Options.Position == PositionMode.Fixed ? action.Options.Point : cursor.Position;
                 if (pointerAvailable?.Invoke(point) == false)
                 {
                     WaitOutsideZarek(action, second);
                     return;
                 }
-                Position(action, second);
+                Position(action);
                 if (pointerAvailable is not null && !pointerAvailable(cursor.Position))
                 {
                     WaitOutsideZarek(action, second);
@@ -138,21 +137,29 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
             {
                 output.Scroll((WheelDirection)input.Code);
                 action.Pulses++;
+                action.EventsSent++;
                 Complete(action);
             }
             else
             {
+                acquired.TryAdd(action.Id, 0);
+                if (physicalOwners.ContainsKey(action.Id))
+                {
+                    PhysicalConflict(action);
+                    return;
+                }
                 output.Press(input);
                 action.Held = true;
                 action.Second = second;
                 action.Pulses++;
+                action.EventsSent++;
                 Enqueue(action, Step.Release, ReadTime() + action.Options.HoldUs);
             }
         }
         catch (InvalidOperationException exception) when (!action.Held && safety.Available)
         {
             var reason = exception is InputAlreadyPressedException ? StopReason.PhysicalConflict : StopReason.Safety;
-            Finish(action, reason, exception.Message);
+            Finish(action, reason, exception.Message, (exception as NativeOperationException)?.WindowsCode);
         }
     }
 
@@ -195,7 +202,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         Enqueue(pointerOwner, Step.Begin, lastTime);
     }
 
-    private void Position(ActionRun action, bool second)
+    private void Position(ActionRun action)
     {
         var options = action.Options;
         pointerOwner = action;
@@ -208,10 +215,6 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
             return;
         if (options.Position == PositionMode.Fixed)
             cursor.Move(options.Point);
-        else if (second)
-            cursor.Move(action.DoublePoint);
-        if (action.DoubleClick && !second)
-            action.DoublePoint = cursor.Position;
     }
 
     private void Complete(ActionRun action)
@@ -240,10 +243,17 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
     private void Release(ActionRun action)
     {
         if (!action.Held)
+        {
+            acquired.TryRemove(action.Id, out _);
             return;
+        }
         if (!physicalOwners.ContainsKey(action.Id))
+        {
             output.Release(action.Options.Output);
+            action.EventsSent++;
+        }
         action.Held = false;
+        acquired.TryRemove(action.Id, out _);
     }
 
     public void Stop(Guid id, StopReason reason)
@@ -258,7 +268,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
     private void PhysicalConflict(ActionRun action) =>
         Finish(action, StopReason.PhysicalConflict, "Se detectó el uso físico de esta entrada. Suéltala antes de reiniciar la tarjeta.");
 
-    private void Finish(ActionRun action, StopReason reason, string? error = null)
+    private void Finish(ActionRun action, StopReason reason, string? error = null, int? windowsCode = null)
     {
         Release(action);
         if (action.Next is { } next) events.Remove(next, out _, out _);
@@ -278,6 +288,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         action.State = error is null ? ActionPhase.Stopped : ActionPhase.Faulted;
         action.Reason = reason;
         action.Error = error;
+        action.WindowsCode = windowsCode;
         action.WaitingFor = null;
         action.FinishedAt = lastTime;
         finished(action.Id);
@@ -315,6 +326,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
                 action.State = ActionPhase.Faulted;
                 action.Reason = StopReason.Safety;
                 action.Error = exception.Message;
+                action.WindowsCode = (exception as NativeOperationException)?.WindowsCode;
                 action.FinishedAt = lastTime;
             }
         }
@@ -334,18 +346,20 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         public Entry? Next, Expiry;
         public LinkedListNode<ActionRun>? PointerTurn;
         public bool Held, Second, Locked;
-        public ScreenPoint DoublePoint;
         public long? StartedAt, FirstBegin, FinishedAt;
         public long EndAt = long.MaxValue;
         public long NominalBegin, LastBegin, Pulses, Completed, Skipped, MaxLatenessUs;
+        public long EventsSent;
         public double MeasuredHz;
         public StopReason Reason;
         public string? Error;
         public string? WaitingFor;
+        public int? WindowsCode;
 
         public ActionMetrics Metrics(long now) => new(Id, State, 1_000_000d / Options.IntervalUs, MeasuredHz,
             Completed, Pulses, Skipped, MaxLatenessUs,
             StartedAt is { } start ? TimeSpan.FromMicroseconds(Math.Max(0, (FinishedAt ?? now) - start)) : TimeSpan.Zero,
-            Options.Repeat == RepeatMode.Count ? Math.Max(0, Options.Count - Completed) : null, Reason, Error, WaitingFor);
+            Options.Repeat == RepeatMode.Count ? Math.Max(0, Options.Count - Completed) : null, Reason, Error, WaitingFor,
+            Options.IntervalUs, Options.Output.IsDiscrete ? 0 : Options.HoldUs, Options.LimitUs, WindowsCode, EventsSent);
     }
 }
