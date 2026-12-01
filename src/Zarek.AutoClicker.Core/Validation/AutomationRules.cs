@@ -1,4 +1,5 @@
 using Zarek.AutoClicker.Core.Models;
+using Zarek.AutoClicker.Core.Models.MultiAction;
 
 namespace Zarek.AutoClicker.Core.Validation;
 
@@ -21,7 +22,7 @@ public static class AutomationRules
 
     public static string? ValidateBindings(AutomationOptions options)
     {
-        if (!Valid(options.Output) || !Valid(options.Start) || !Valid(options.Stop))
+        if (!IsValidInput(options.Output) || !IsValidInput(options.Start) || !IsValidInput(options.Stop))
             return "Hay una entrada que Windows no puede utilizar.";
         if (options.Output.Modifiers != Modifiers.None)
             return "La acción automática admite una sola tecla o botón.";
@@ -50,6 +51,13 @@ public static class AutomationRules
         var bindingError = ValidateBindings(options);
         if (bindingError is not null)
             return bindingError;
+        return ValidatePlayback(new(options.Output, options.IntervalUs, options.HoldUs, options.DelayUs,
+            options.LimitUs, options.DoubleClick, options.Position, options.Point, options.LockCursor,
+            options.Repeat, options.Count), doubleClickWindowUs);
+    }
+
+    public static string? ValidatePlayback(ActionPlayback options, long doubleClickWindowUs)
+    {
         if (options.IntervalUs is < MinimumIntervalUs or > MaximumTimeUs)
             return "El intervalo debe ser de 5 ms a 365 días.";
         if (!options.Output.IsDiscrete && options.HoldUs is < MinimumHoldUs or > MaximumTimeUs)
@@ -69,7 +77,7 @@ public static class AutomationRules
         return null;
     }
 
-    private static bool Valid(InputBinding input) =>
+    public static bool IsValidInput(InputBinding input) =>
         (input.Modifiers & ~(Modifiers.Alt | Modifiers.Control | Modifiers.Shift | Modifiers.Windows)) == 0 &&
         input.Kind switch
         {

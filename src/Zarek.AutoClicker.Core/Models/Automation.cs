@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Zarek.AutoClicker.Core.Models.MultiAction;
 
 namespace Zarek.AutoClicker.Core.Models;
 
@@ -29,9 +30,8 @@ public readonly record struct InputBinding(
     public bool SameControl(InputBinding other) =>
         Kind == other.Kind && (Kind != InputKind.Keyboard
             ? Code == other.Code
-            : Scan != 0 && other.Scan != 0
-                ? Scan == other.Scan && Extended == other.Extended && (Code == other.Code || IsModifier || other.IsModifier)
-                : Code == other.Code && Extended == other.Extended);
+            : Extended == other.Extended && (Code == other.Code ||
+                Scan != 0 && Scan == other.Scan && Code is not (0x13 or 0x90) && other.Code is not (0x13 or 0x90)));
 
     public bool SameShortcut(InputBinding other) =>
         Modifiers == other.Modifiers && (SameControl(other) ||
@@ -59,9 +59,9 @@ public sealed record AutomationOptions(
     RepeatMode Repeat = RepeatMode.Continuous, int Count = 10);
 
 public sealed record Preferences(AutomationOptions Automation, bool MinimizeToTray = true, bool Animations = true,
-    bool ListenWhileOpen = false);
+    bool ListenWhileOpen = false, MultiActionProfile? MultiAction = null);
 public enum EngineState { Idle, Armed, Running, Stopping, Faulted }
-public enum StopReason { None, Requested, Emergency, Limit, Completed, Safety }
+public enum StopReason { None, Requested, Emergency, Limit, Completed, Safety, PhysicalConflict }
 
 public sealed record EngineSnapshot(EngineState State, long Actions = 0, long Pulses = 0,
     double MeasuredHz = 0, TimeSpan Elapsed = default, StopReason Reason = StopReason.None, string? Error = null,
