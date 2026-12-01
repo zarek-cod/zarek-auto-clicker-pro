@@ -20,7 +20,7 @@ public sealed class PhysicalInput : IDisposable
     public Func<InputBinding, bool>? Track { get; set; }
     public Action? Failed { get; set; }
     public bool Listening => keyboard != 0 && mouse != 0;
-    public bool IsDown(InputBinding input) => held.Contains(input);
+    public bool IsDown(InputBinding input) => held.Any(input.SameControl);
 
     public bool Start() => Start(keyboardOnly: false);
     internal bool StartKeyboardOnly() => Start(keyboardOnly: true);

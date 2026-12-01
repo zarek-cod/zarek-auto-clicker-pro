@@ -8,12 +8,13 @@ namespace Zarek.AutoClicker.Engine.MultiAction;
 
 internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput output, ICursorControl cursor,
     ISessionSafety safety, CancellationToken cancellation, ConcurrentDictionary<Guid, byte> physicalOwners,
-    Action<Guid> finished)
+    Func<ScreenPoint, bool>? pointerAvailable, Action<Guid> finished)
 {
     private enum Step { Release, Expire, Begin, Second }
     private sealed record Entry(ActionRun Action, Step Step, long Due);
     private readonly PriorityQueue<Entry, (long Due, Step Step, long Sequence)> events = new();
     private readonly Dictionary<Guid, ActionRun> actions = [];
+    private readonly LinkedList<ActionRun> pointerQueue = new();
     private long sequence;
     private long lastTime;
     private ActionRun? pointerOwner;
@@ -53,7 +54,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
 
         if (physicalOwners.ContainsKey(action.Id))
         {
-            Finish(action, StopReason.PhysicalConflict);
+            PhysicalConflict(action);
             return true;
         }
 
@@ -83,26 +84,42 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         if (action.Options.Output.IsPointer && pointerOwner is { } other && other != action)
         {
             action.Skipped++;
-            Enqueue(action, Step.Begin, Math.Max(now + action.Options.IntervalUs, other.Next?.Due ?? now));
+            action.PointerTurn = pointerQueue.AddLast(action);
+            Wait(action, "El cursor está ocupado por otra tarjeta. Esta acción seguirá al quedar libre.");
             return;
         }
 
         try
         {
             if (action.Options.Output.IsPointer)
+            {
+                var point = action.Options.Position == PositionMode.Fixed ? action.Options.Point :
+                    second ? action.DoublePoint : cursor.Position;
+                if (pointerAvailable?.Invoke(point) == false)
+                {
+                    WaitOutsideZarek(action, second);
+                    return;
+                }
                 Position(action, second);
+                if (pointerAvailable is not null && !pointerAvailable(cursor.Position))
+                {
+                    WaitOutsideZarek(action, second);
+                    return;
+                }
+            }
             Verify();
             if (physicalOwners.ContainsKey(action.Id))
             {
-                Finish(action, StopReason.PhysicalConflict);
+                PhysicalConflict(action);
                 return;
             }
 
             now = ReadTime();
+            action.WaitingFor = null;
+            action.State = ActionPhase.Running;
             if (action.StartedAt is null)
             {
                 action.StartedAt = now;
-                action.State = ActionPhase.Running;
                 if (action.Options.LimitUs != 0)
                 {
                     action.EndAt = now + action.Options.LimitUs;
@@ -134,8 +151,48 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         }
         catch (InvalidOperationException exception) when (!action.Held && safety.Available)
         {
-            Finish(action, StopReason.Safety, exception.Message);
+            var reason = exception is InputAlreadyPressedException ? StopReason.PhysicalConflict : StopReason.Safety;
+            Finish(action, reason, exception.Message);
         }
+    }
+
+    private static void Wait(ActionRun action, string message)
+    {
+        action.State = ActionPhase.Waiting;
+        action.WaitingFor = message;
+    }
+
+    private void WaitOutsideZarek(ActionRun action, bool second)
+    {
+        const string message = "Mueve el cursor fuera de ZAREK o deja visible la posición fija para enviar los clics o la rueda.";
+        if (confinement is not null)
+        {
+            Finish(action, StopReason.Safety, message);
+            return;
+        }
+        ReturnPointer(action);
+        Wait(action, message);
+        if (second) action.Skipped++;
+        var retry = ReadTime() + 25_000;
+        Enqueue(action, Step.Begin, second ? Math.Max(retry, action.LastBegin + action.Options.IntervalUs) : retry);
+    }
+
+    private void ReturnPointer(ActionRun action)
+    {
+        if (action.PointerTurn is { } waiting)
+        {
+            pointerQueue.Remove(waiting);
+            action.PointerTurn = null;
+        }
+        if (pointerOwner != action)
+            return;
+        pointerOwner = null;
+        if (pointerQueue.First is not { } next)
+            return;
+        pointerQueue.RemoveFirst();
+        pointerOwner = next.Value;
+        pointerOwner.PointerTurn = null;
+        Enqueue(pointerOwner, Step.Begin, lastTime);
     }
 
     private void Position(ActionRun action, bool second)
@@ -159,7 +216,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
 
     private void Complete(ActionRun action)
     {
-        if (pointerOwner == action) pointerOwner = null;
+        ReturnPointer(action);
         action.Completed++;
         action.FirstBegin ??= action.LastBegin;
         action.MeasuredHz = action.Completed > 1 && action.LastBegin > action.FirstBegin.Value
@@ -192,8 +249,14 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
     public void Stop(Guid id, StopReason reason)
     {
         if (actions.TryGetValue(id, out var action) && action.Active)
-            Finish(action, reason);
+        {
+            if (reason == StopReason.PhysicalConflict) PhysicalConflict(action);
+            else Finish(action, reason);
+        }
     }
+
+    private void PhysicalConflict(ActionRun action) =>
+        Finish(action, StopReason.PhysicalConflict, "Se detectó el uso físico de esta entrada. Suéltala antes de reiniciar la tarjeta.");
 
     private void Finish(ActionRun action, StopReason reason, string? error = null)
     {
@@ -201,7 +264,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         if (action.Next is { } next) events.Remove(next, out _, out _);
         if (action.Expiry is { } expiry) events.Remove(expiry, out _, out _);
         action.Next = action.Expiry = null;
-        if (pointerOwner == action) pointerOwner = null;
+        ReturnPointer(action);
         if (action.Locked)
         {
             action.Locked = false;
@@ -215,6 +278,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         action.State = error is null ? ActionPhase.Stopped : ActionPhase.Faulted;
         action.Reason = reason;
         action.Error = error;
+        action.WaitingFor = null;
         action.FinishedAt = lastTime;
         finished(action.Id);
     }
@@ -268,6 +332,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         public bool Active => State is ActionPhase.Waiting or ActionPhase.Running;
         public bool DoubleClick => Options.Output.Kind == InputKind.Mouse && Options.DoubleClick;
         public Entry? Next, Expiry;
+        public LinkedListNode<ActionRun>? PointerTurn;
         public bool Held, Second, Locked;
         public ScreenPoint DoublePoint;
         public long? StartedAt, FirstBegin, FinishedAt;
@@ -276,10 +341,11 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         public double MeasuredHz;
         public StopReason Reason;
         public string? Error;
+        public string? WaitingFor;
 
         public ActionMetrics Metrics(long now) => new(Id, State, 1_000_000d / Options.IntervalUs, MeasuredHz,
             Completed, Pulses, Skipped, MaxLatenessUs,
             StartedAt is { } start ? TimeSpan.FromMicroseconds(Math.Max(0, (FinishedAt ?? now) - start)) : TimeSpan.Zero,
-            Options.Repeat == RepeatMode.Count ? Math.Max(0, Options.Count - Completed) : null, Reason, Error);
+            Options.Repeat == RepeatMode.Count ? Math.Max(0, Options.Count - Completed) : null, Reason, Error, WaitingFor);
     }
 }

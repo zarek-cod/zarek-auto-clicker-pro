@@ -14,6 +14,16 @@ public sealed class MultiActionRulesTests
     private static MultiActionDefinition Action(string name, InputBinding input) => new(Guid.NewGuid(), name, Output: input);
 
     [TestMethod]
+    public void DistinguishesShortIntervalsFromAConflictingHoldOrDoubleClick()
+    {
+        var mouse = Action("Ratón", InputBinding.Mouse(MouseButton.Left)) with { IntervalUs = 8_000, HoldUs = 8_000 };
+        Assert.IsNull(MultiActionRules.Validate(new([mouse])));
+        StringAssert.Contains(MultiActionRules.Validate(new([mouse with { HoldUs = 9_000 }]))!, "supera el intervalo");
+        StringAssert.Contains(MultiActionRules.Validate(new([mouse with { DoubleClick = true }]))!, "clic doble");
+        Assert.IsNull(MultiActionRules.Validate(new([mouse with { IntervalUs = 41_000, DoubleClick = true }])));
+    }
+
+    [TestMethod]
     public void RejectsPhysicalAliasesEvenWhenTheOriginalIsDisabled()
     {
         var first = Action("Original", InputBinding.Key(0x42, 0x30)) with { Enabled = false };

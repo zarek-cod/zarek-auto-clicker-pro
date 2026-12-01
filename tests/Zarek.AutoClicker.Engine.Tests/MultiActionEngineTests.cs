@@ -88,7 +88,8 @@ public sealed class MultiActionEngineTests
         await WaitFor(() => !engine.Busy);
         var items = device.Entries.ToArray();
         CollectionAssert.AreEqual(new[] { a.Point, a.Point, b.Point }, items.Where(e => e.Event == "+").Select(e => e.Point).ToArray());
-        Assert.IsLessThan(items.First(e => e.Input == b.Output).Time, items.Last(e => e.Input == a.Output).Time);
+        CollectionAssert.AreEqual(new[] { a.Output!.Value, a.Output.Value, a.Output.Value, a.Output.Value,
+            b.Output!.Value, b.Output.Value }, items.Select(e => e.Input).ToArray());
         Assert.IsGreaterThan(0L, engine.Snapshot.Actions.Single(m => m.Id == b.Id).Skipped);
     }
 
@@ -143,6 +144,54 @@ public sealed class MultiActionEngineTests
         Assert.AreEqual(EngineState.Faulted, engine.Snapshot.State);
     }
 
+    [TestMethod]
+    public async Task WaitsWithoutSendingWhileThePointerIsOverTheConfigurationWindow()
+    {
+        var clock = new TestClock();
+        var device = new TestDevice(clock);
+        var engine = new MultiActionEngine(() => clock, device, device, _ => clock.NowUs >= 50_000);
+        var mouse = Key('A', 2, 8_000, 8_000) with { Output = InputBinding.Mouse(MouseButton.Left) };
+        Assert.IsNull(engine.Start(new([mouse]), [mouse.Id], new Safety(), 500_000));
+        await WaitFor(() => !engine.Busy);
+        CollectionAssert.AreEqual(new long[] { 50_000, 58_000, 58_000, 66_000 }, device.Entries.Select(x => x.Time).ToArray());
+        Assert.AreEqual(2L, engine.Snapshot.Actions.Single().Completed);
+    }
+
+    [TestMethod]
+    public async Task GivesQueuedPointerActionsATurnBeforeRepeatingThePreviousButton()
+    {
+        var clock = new TestClock();
+        var device = new TestDevice(clock);
+        var engine = new MultiActionEngine(() => clock, device, device);
+        var fast = Key('A', 5, 5_000, 5_000) with { Output = InputBinding.Mouse(MouseButton.Left) };
+        var waiting = Key('B', 2, 1_000, 10_000) with { Output = InputBinding.Mouse(MouseButton.Right) };
+        Assert.IsNull(engine.Start(new([fast, waiting]), [fast.Id, waiting.Id], new Safety(), 500_000));
+        await WaitFor(() => !engine.Busy);
+        var starts = device.Entries.Where(x => x.Event == "+").ToArray();
+        Assert.AreEqual(fast.Output, starts[0].Input);
+        Assert.AreEqual(waiting.Output, starts[1].Input);
+        Assert.AreEqual(5_000L, starts[1].Time);
+        Assert.HasCount(7, starts);
+    }
+
+    [TestMethod]
+    public async Task AnAlreadyPressedControlIsReportedWithoutSyntheticRelease()
+    {
+        var clock = new TestClock();
+        var left = InputBinding.Mouse(MouseButton.Left);
+        var device = new TestDevice(clock) { AlreadyPressed = left };
+        var engine = new MultiActionEngine(() => clock, device, device);
+        var mouse = Key('A') with { Output = left };
+        var other = Key('B', 1);
+        Assert.IsNull(engine.Start(new([mouse, other]), [mouse.Id, other.Id], new Safety(), 500_000));
+        await WaitFor(() => !engine.Busy);
+        var result = engine.Snapshot.Actions.Single(x => x.Id == mouse.Id);
+        Assert.AreEqual(StopReason.PhysicalConflict, result.Reason);
+        StringAssert.Contains(result.Error!, "Suelta");
+        Assert.IsFalse(device.Entries.Any(x => x.Input == left));
+        Assert.AreEqual(1L, engine.Snapshot.Actions.Single(x => x.Id == other.Id).Completed);
+    }
+
     private static async Task WaitFor(Func<bool> condition)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
@@ -176,6 +225,7 @@ public sealed class MultiActionEngineTests
         public ConcurrentQueue<Entry> Entries { get; } = new();
         public int FailPress { get; init; }
         public int FailRelease { get; init; }
+        public InputBinding? AlreadyPressed { get; init; }
         public ScreenPoint Position { get; private set; }
         public bool Confined { get; private set; }
         public bool Contains(ScreenPoint point) => true;
@@ -196,6 +246,7 @@ public sealed class MultiActionEngineTests
 
         public void Press(InputBinding input)
         {
+            if (input == AlreadyPressed) throw new InputAlreadyPressedException();
             if (input.Code == FailPress) throw new InvalidOperationException("Falló la pulsación de prueba.");
             Entries.Enqueue(new(clock.NowUs, "+", input, Position));
         }

@@ -1,0 +1,611 @@
+{
+  "rows": [
+    {
+      "title": "Izquierdo 8 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "2ee65cf8-9c1a-455d-97ee-dc01e9531eae",
+            "State": 2,
+            "TargetHz": 125,
+            "MeasuredHz": 71.5282825136423,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 36,
+            "MaxLatenessUs": 3723,
+            "Elapsed": "00:00:00.4448490",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "Izquierdo 8 ms, pulsaci\u00F3n 2 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "0b418fe6-2324-49d7-b11a-c2883947bd57",
+            "State": 2,
+            "TargetHz": 125,
+            "MeasuredHz": 120.63383350974411,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 16,
+            "MaxLatenessUs": 735,
+            "Elapsed": "00:00:00.2643820",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "Izquierdo 10 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "f9abdc47-821e-4f83-af9e-b5ab8bfb0ff0",
+            "State": 2,
+            "TargetHz": 100,
+            "MeasuredHz": 75.21661171001327,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 31,
+            "MaxLatenessUs": 649,
+            "Elapsed": "00:00:00.4232100",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "Izquierdo 100 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "e1c172ee-ed5a-420f-976b-fe2faba501c6",
+            "State": 2,
+            "TargetHz": 10,
+            "MeasuredHz": 9.997680538115157,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 512,
+            "Elapsed": "00:00:00.5136220",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 6
+    },
+    {
+      "title": "Izquierdo 500 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 3,
+          "down": 3,
+          "up": 3,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "57a80ce2-a5ad-41ff-a6fd-57538a7d76e0",
+            "State": 2,
+            "TargetHz": 2,
+            "MeasuredHz": 1.9996340669657453,
+            "Completed": 3,
+            "Pulses": 3,
+            "Skipped": 0,
+            "MaxLatenessUs": 203,
+            "Elapsed": "00:00:01.0139680",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 3
+    },
+    {
+      "title": "Concurrente mixto",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Entrada 1",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "cb191157-e484-434a-b1a3-976464e98bb4",
+            "State": 2,
+            "TargetHz": 11.764705882352942,
+            "MeasuredHz": 11.781227321137408,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 1098,
+            "Elapsed": "00:00:00.4329910",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 2",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "758f19c7-ca2f-4e7a-b911-d9b8d034ffdf",
+            "State": 2,
+            "TargetHz": 11.11111111111111,
+            "MeasuredHz": 11.151877418563416,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 1719,
+            "Elapsed": "00:00:00.4518490",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 3",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "5e8c2488-7040-49f7-b28e-5130cd745c36",
+            "State": 2,
+            "TargetHz": 10.526315789473685,
+            "MeasuredHz": 10.571450318412083,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 2195,
+            "Elapsed": "00:00:00.4769950",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 4",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "048e95e1-cd88-4b7f-b325-fee3ce7968dc",
+            "State": 2,
+            "TargetHz": 10,
+            "MeasuredHz": 10.040342094535845,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 2806,
+            "Elapsed": "00:00:00.5059600",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 5",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "52742d97-d3c7-4976-a38d-29e7b3118530",
+            "State": 2,
+            "TargetHz": 9.523809523809524,
+            "MeasuredHz": 9.52517026241844,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 620,
+            "Elapsed": "00:00:00.5313860",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 6",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "e9a72de1-ccdc-41fe-af14-5963005fb5d0",
+            "State": 2,
+            "TargetHz": 9.090909090909092,
+            "MeasuredHz": 9.098336642095092,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 628,
+            "Elapsed": "00:00:00.5569760",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 7",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "2001d3e3-dca7-4c2f-8e46-324d79d36c0c",
+            "State": 2,
+            "TargetHz": 8.695652173913043,
+            "MeasuredHz": 8.703780748281439,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 751,
+            "Elapsed": "00:00:00.5824230",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 8",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "b7b11cea-99a5-4e4b-b1b6-d7e48bd21591",
+            "State": 2,
+            "TargetHz": 8.333333333333334,
+            "MeasuredHz": 8.337905284731127,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 609,
+            "Elapsed": "00:00:00.6081200",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 9",
+          "requested": 6,
+          "down": 6,
+          "up": 0,
+          "wheel": true,
+          "locations": null,
+          "stats": {
+            "Id": "a927c7ad-98a6-4852-89b5-8057ef15d708",
+            "State": 2,
+            "TargetHz": 8,
+            "MeasuredHz": 8.004008407410431,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 706,
+            "Elapsed": "00:00:00.6246870",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 48
+    },
+    {
+      "title": "Confinamiento y emergencia",
+      "error": null,
+      "reason": "Emergency",
+      "results": [
+        {
+          "Name": "Izquierdo fijo",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "20a40df9-da2e-4589-b3dd-056c5f5dd865",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 157294,
+            "Elapsed": "00:00:00.0090790",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Tecla 1",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "b5f3e49d-39cd-4bc4-9d1f-2170ee3d3309",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 163510,
+            "Elapsed": "00:00:00.0028630",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Tecla 6",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "37af78bb-b713-492f-9a61-a271954e9a7f",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 165295,
+            "Elapsed": "00:00:00.0010780",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Tecla B",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "eac649c2-55b1-4120-b731-db92a08e1cb9",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 165796,
+            "Elapsed": "00:00:00.0005770",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Seguir cursor",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 9,
+          "down": 9,
+          "up": 9,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            },
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "626ca953-3893-48de-9647-2fbb62d6d504",
+            "State": 2,
+            "TargetHz": 10,
+            "MeasuredHz": 9.992780216293728,
+            "Completed": 9,
+            "Pulses": 9,
+            "Skipped": 0,
+            "MaxLatenessUs": 594,
+            "Elapsed": "00:00:00.8099000",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 9
+    },
+    {
+      "title": "Bot\u00F3n Iniciar con puntero sobre ZAREK",
+      "beforeMove": 0,
+      "afterMove": 12,
+      "blocked": 0,
+      "cardState": "Esperando"
+    },
+    {
+      "title": "F8 con un campo editable enfocado, evento modelado",
+      "focused": true,
+      "rejectedInjected": true,
+      "received": 4,
+      "notice": null
+    },
+    {
+      "title": "Inicio y detenci\u00F3n con ZAREK minimizado, eventos modelados",
+      "listening": "En segundo plano",
+      "individualReceived": 2,
+      "individualStopped": true,
+      "globalReceived": 2,
+      "globalStopped": true
+    }
+  ],
+  "failure": null
+}

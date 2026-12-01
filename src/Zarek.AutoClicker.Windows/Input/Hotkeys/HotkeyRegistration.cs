@@ -18,7 +18,11 @@ public sealed class HotkeyRegistration(nint window) : IDisposable
         if (binding.IsPointer || binding.SameShortcut(InputBinding.Emergency) && EmergencyRegistered)
             return null;
         if (!Register(ProbeId, binding))
-            return $"El atajo {Describe(binding)} no está disponible (Windows {Marshal.GetLastWin32Error()}).";
+        {
+            var error = Marshal.GetLastWin32Error();
+            return error == 1409 ? $"Otra aplicación ya usa el atajo {Describe(binding)} (Windows {error})." :
+                $"El atajo {Describe(binding)} no está disponible (Windows {error}).";
+        }
         if (!Native.UnregisterHotKey(window, ProbeId))
             return $"Windows no pudo liberar el atajo {Describe(binding)} ({Marshal.GetLastWin32Error()}).";
         return null;

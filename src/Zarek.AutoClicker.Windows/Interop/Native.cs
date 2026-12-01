@@ -107,6 +107,12 @@ internal static class Native
     internal static extern bool GetCursorPos(out Point point);
     [DllImport("user32.dll", SetLastError = true)]
     internal static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    internal static extern nint WindowFromPoint(Point point);
+
+    [DllImport("user32.dll")]
+    internal static extern nint GetAncestor(nint window, uint flags);
     [DllImport("user32.dll", SetLastError = true)]
     internal static extern bool GetClipCursor(out Rect rectangle);
     [DllImport("user32.dll", SetLastError = true)]

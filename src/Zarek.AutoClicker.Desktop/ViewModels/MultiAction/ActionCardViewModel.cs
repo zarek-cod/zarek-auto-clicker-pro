@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using Zarek.AutoClicker.Core.Models;
 using Zarek.AutoClicker.Core.Models.MultiAction;
+using Zarek.AutoClicker.Core.Validation;
 using Zarek.AutoClicker.Core.Validation.MultiAction;
 using Zarek.AutoClicker.Desktop.Services;
 using Zarek.AutoClicker.Desktop.ViewModels.Autoclicker;
@@ -18,7 +19,8 @@ public sealed class ActionCardViewModel : Observable
     private ActionMetrics? metrics;
     private bool editability, running;
     private int number;
-    private string? error;
+    private string? error, startError;
+    private bool shortcutUnavailable;
 
     internal ActionCardViewModel(MultiActionViewModel board, SessionController session, MultiActionDefinition initial)
     {
@@ -39,7 +41,7 @@ public sealed class ActionCardViewModel : Observable
             () => CanEdit);
         StopShortcut = new(session, SelectionMode.Shortcut, () => draft.Stop, input => Assign(draft with { Stop = input }),
             () => CanEdit);
-        Start = new(() => session.StartMultiAction(Id), () => CanEdit && Enabled && draft.Output is not null && !HasError && !session.Capturing);
+        Start = new(() => session.StartMultiAction(Id), () => !Running && Enabled && !session.SingleBusy && !session.Capturing);
         Stop = new(() => session.StopMultiAction(Id), () => Running);
         Duplicate = new(() => board.Duplicate(this), () => board.CanAdd);
         Remove = new(() => board.Remove(this), () => CanEdit);
@@ -59,7 +61,7 @@ public sealed class ActionCardViewModel : Observable
     public Guid Id => Stored.Id;
     internal MultiActionDefinition Stored { get; private set; }
     public TimeValue Interval { get; }
-    public TimeValue Hold { get; }
+    public TimeValue Hold { get; private set; }
     public TimeValue Delay { get; }
     public TimeValue Limit { get; }
     public BindingSlot Output { get; }
@@ -75,8 +77,9 @@ public sealed class ActionCardViewModel : Observable
     public bool CanEdit => editability;
     public bool Running => running;
     public bool Pointer => draft.Output?.IsPointer == true;
-    public bool Pressable => draft.Output?.IsDiscrete != true;
+    public bool Pressable => draft.Output is { IsDiscrete: false };
     public bool MouseButton => draft.Output?.Kind == InputKind.Mouse;
+    public bool ShowCursorLock => MouseButton || Lock;
     public string Number => $"#{number:00}";
     public string Name { get => name; set { if (name != value) { name = value; Edit(); } } }
     public string X { get => x; set { if (x != value) { x = value; Edit(); } } }
@@ -92,9 +95,12 @@ public sealed class ActionCardViewModel : Observable
     public bool Limited { get => draft.Repeat == RepeatMode.Count; set { if (value) Set(draft with { Repeat = RepeatMode.Count }); } }
     public bool HoldMode { get => draft.Repeat == RepeatMode.WhilePressed; set { if (value) Set(draft with { Repeat = RepeatMode.WhilePressed }); } }
     public bool HoldModeAvailable => draft.Start is { IsDiscrete: false };
-    public string? Error => error ?? metrics?.Error;
+    public string? Error => error ?? startError ?? metrics?.Error;
     public bool HasError => Error is not null;
-    internal bool HasDraftError => error is not null;
+    internal string? DraftError => error;
+    public bool Executing => metrics?.State == ActionPhase.Running;
+    public string? WaitingFor => metrics?.WaitingFor;
+    public bool HasWaitMessage => WaitingFor is not null;
     public string Target => draft.Output is not null && Interval.TryGet(out var us) && us > 0 ? $"{1_000_000d / us:0.00} Hz" : "—";
     public string Measured => metrics?.MeasuredHz > 0 ? $"{metrics.MeasuredHz:0.00} Hz" : "—";
     public string Result => $"{metrics?.Completed ?? 0} acciones · {metrics?.Pulses ?? 0} pulsaciones";
@@ -102,16 +108,20 @@ public sealed class ActionCardViewModel : Observable
     public string Remaining => Limited ? $"{metrics?.Remaining ?? draft.Count} restantes" : string.Empty;
     public string State => metrics switch
     {
-        { State: ActionPhase.Waiting } => "En espera",
-        { State: ActionPhase.Running } => "En ejecución",
-        { State: ActionPhase.Faulted } => "Error",
-        { Reason: StopReason.PhysicalConflict } => "Detenida por uso manual",
+        _ when error is not null => "Error de configuración",
+        _ when shortcutUnavailable => "Atajo no disponible",
+        _ when !Enabled => "Deshabilitada",
+        _ when draft.Output is null => "Sin configurar",
+        { State: ActionPhase.Waiting } => "Esperando",
+        { State: ActionPhase.Running } => "Ejecutando",
+        { Reason: StopReason.PhysicalConflict } => "Conflicto físico",
+        { State: ActionPhase.Faulted } => "Error de ejecución",
         { Reason: StopReason.Completed } => "Completada",
         { Reason: StopReason.Limit } => "Límite alcanzado",
-        { Reason: StopReason.Emergency } => "Emergencia",
+        { Reason: StopReason.Emergency } => "Parada de emergencia",
         { Reason: StopReason.Safety } => "Parada de seguridad",
-        _ when !Enabled => "Deshabilitada",
-        _ => "Detenida"
+        { Reason: StopReason.Requested } => "Detenida",
+        _ => "Preparada"
     };
 
     internal void SetNumber(int value)
@@ -137,7 +147,8 @@ public sealed class ActionCardViewModel : Observable
         if (metrics == value) return;
         var old = metrics;
         metrics = value;
-        if (old?.State != value?.State || old?.Reason != value?.Reason) Notify(nameof(State));
+        if (old?.State != value?.State || old?.Reason != value?.Reason) { Notify(nameof(State)); Notify(nameof(Executing)); }
+        if (old?.WaitingFor != value?.WaitingFor) { Notify(nameof(WaitingFor)); Notify(nameof(HasWaitMessage)); }
         if (old?.Error != value?.Error) { Notify(nameof(Error)); Notify(nameof(HasError)); }
         if (old?.MeasuredHz != value?.MeasuredHz) Notify(nameof(Measured));
         if (old?.Completed != value?.Completed || old?.Pulses != value?.Pulses) Notify(nameof(Result));
@@ -160,23 +171,36 @@ public sealed class ActionCardViewModel : Observable
             {
                 DoubleClick = output.Kind == InputKind.Mouse && value.DoubleClick,
                 Position = output.IsPointer ? value.Position : PositionMode.Current,
-                LockCursor = output.IsPointer && value.LockCursor
+                LockCursor = output.Kind == InputKind.Mouse && value.LockCursor,
+                Point = output.IsPointer ? value.Point : default
             };
+        var hold = Stored.HoldUs;
+        if (Stored.Output is { IsDiscrete: true } && value.Output?.IsDiscrete != true)
+        {
+            hold = Math.Clamp(hold, AutomationRules.MinimumHoldUs, Stored.IntervalUs);
+            value = value with { HoldUs = hold };
+        }
         var candidate = Stored with { Output = value.Output, Start = value.Start, Stop = value.Stop,
-            DoubleClick = value.DoubleClick, Position = value.Position, LockCursor = value.LockCursor };
+            DoubleClick = value.DoubleClick, Position = value.Position, LockCursor = value.LockCursor,
+            Point = value.Point, HoldUs = hold };
         if (board.TryCommit(candidate, native: true) is { } conflict)
         {
             board.Report(conflict);
             return false;
         }
+        if (Stored.HoldUs != hold)
+            Hold = new(hold, Edit);
         Stored = candidate;
         draft = value;
+        if (value.Output is { IsPointer: false })
+            x = y = "0";
         Edit();
         return true;
     }
 
     private void Edit()
     {
+        SetStartError(null, false);
         Notify(string.Empty);
         if (!CanEdit) return;
         if (string.IsNullOrWhiteSpace(name) || name.Length > MultiActionRules.MaximumNameLength)
@@ -188,7 +212,7 @@ public sealed class ActionCardViewModel : Observable
             var hold = draft.HoldUs;
             var repeats = draft.Count;
             var point = draft.Point;
-            if (Pressable && !Hold.TryGet(out hold))
+            if (draft.Output?.IsDiscrete != true && !Hold.TryGet(out hold))
                 SetError("Revisa la duración de pulsación.");
             else if (Limited && (!int.TryParse(count, NumberStyles.None, CultureInfo.InvariantCulture, out repeats) || repeats < 1))
                 SetError("Introduce una cantidad positiva.");
@@ -223,5 +247,17 @@ public sealed class ActionCardViewModel : Observable
         error = value;
         Notify(nameof(Error));
         Notify(nameof(HasError));
+        Notify(nameof(State));
+    }
+
+    internal void SetStartError(string? message, bool unavailable)
+    {
+        if (startError == message && shortcutUnavailable == unavailable)
+            return;
+        startError = message;
+        shortcutUnavailable = unavailable;
+        Notify(nameof(Error));
+        Notify(nameof(HasError));
+        Notify(nameof(State));
     }
 }

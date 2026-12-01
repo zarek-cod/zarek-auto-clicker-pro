@@ -17,6 +17,9 @@ public interface IInputOutput
     void Scroll(WheelDirection direction);
 }
 
+public sealed class InputAlreadyPressedException() : InvalidOperationException(
+    "Suelta la tecla o el botón físico de esta acción antes de iniciarla de nuevo.");
+
 public interface ICursorControl
 {
     ScreenPoint Position { get; }

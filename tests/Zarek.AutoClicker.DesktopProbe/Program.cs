@@ -38,6 +38,12 @@ internal static class Program
             return MultiActionEvidence.Simulated(args[1]);
         if (args.Length == 2 && args[0] == "--multi-native")
             return MultiActionEvidence.Native(args[1]);
+        if (args.Length == 2 && args[0] == "--multi-pointer")
+            return PointerEvidence.Run(args[1]);
+        if (args.Length == 2 && args[0] == "--multi-hardware")
+            return PointerEvidence.Run(args[1], hardware: true);
+        if (args.Length == 2 && args[0] == "--multi-fix-visual")
+            return VisualEvidence.Run(args[1], multi: true, fix: true);
         if (args.Length != 1)
             return 2;
 

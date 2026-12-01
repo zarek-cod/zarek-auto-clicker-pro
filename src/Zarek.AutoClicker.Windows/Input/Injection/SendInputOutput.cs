@@ -28,7 +28,7 @@ public sealed class SendInputOutput : IInputOutput
             MouseButton.X1 => 0x05, MouseButton.X2 => 0x06, _ => 0
         };
         if ((Native.GetAsyncKeyState(stateKey) & 0x8000) != 0)
-            throw new InvalidOperationException("La entrada automática ya está pulsada. Suéltala antes de iniciar.");
+            throw new InputAlreadyPressedException();
         Send(input, false);
     }
 

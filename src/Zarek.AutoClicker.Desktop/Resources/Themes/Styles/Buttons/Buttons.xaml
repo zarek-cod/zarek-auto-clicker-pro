@@ -56,6 +56,14 @@
         <Setter Property="MinWidth" Value="106" />
         <Setter Property="BorderBrush" Value="{DynamicResource RedBrush}" />
     </Style>
+    <Style x:Key="CompactStopButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource RedBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource RedBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />

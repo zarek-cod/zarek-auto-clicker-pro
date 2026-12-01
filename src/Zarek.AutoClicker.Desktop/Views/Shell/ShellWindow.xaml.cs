@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using Microsoft.Win32;
 using Zarek.AutoClicker.Core.Contracts;
+using Zarek.AutoClicker.Core.Models;
 using Zarek.AutoClicker.Desktop.Controls.PositionPicker;
 using Zarek.AutoClicker.Desktop.Controls.Dialogs;
 using Zarek.AutoClicker.Desktop.Services;
@@ -13,6 +14,8 @@ using Zarek.AutoClicker.Desktop.Services.Navigation;
 using Zarek.AutoClicker.Desktop.Services.Tray;
 using Zarek.AutoClicker.Desktop.ViewModels.Shell;
 using Zarek.AutoClicker.Storage.Settings;
+using Zarek.AutoClicker.Windows.Input.Capture;
+using MouseButton = Zarek.AutoClicker.Core.Models.MouseButton;
 
 namespace Zarek.AutoClicker.Desktop.Views.Shell;
 
@@ -41,9 +44,7 @@ public partial class ShellWindow : Window
         base.OnSourceInitialized(e);
         session = new((HwndSource)PresentationSource.FromVisual(this), output)
         {
-            CanStartShortcut = value => !confirming && (!IsActive || viewModel?.Navigation.Current is Page.Autoclicker or Page.MultiAction &&
-                Keyboard.FocusedElement is not TextBoxBase && (!value.Control.IsPointer ||
-                    !new Rect(RenderSize).Contains(PointFromScreen(new Point(value.Point.X, value.Point.Y)))))
+            ShortcutStartBlock = ShortcutStartBlock
         };
         viewModel = new(session, store, Confirm, SelectActionFile);
         DataContext = viewModel;
@@ -57,6 +58,22 @@ public partial class ShellWindow : Window
         tray = new(ShowFromTray, () => session.Stop(), Close);
         viewModel.InitializeListening();
         UpdateTransientUi();
+    }
+
+    private string? ShortcutStartBlock(PhysicalEvent value)
+    {
+        if (confirming)
+            return "Cierra el cuadro de diálogo para iniciar con un atajo.";
+        if (!IsActive)
+            return null;
+        var control = value.Control;
+        if (control.IsPointer && (control.Kind != InputKind.Mouse || control.Code <= (int)MouseButton.Middle) &&
+            new Rect(RenderSize).Contains(PointFromScreen(new Point(value.Point.X, value.Point.Y))))
+            return "Usa ese atajo de ratón fuera de la ventana de ZAREK.";
+        if (control.Kind == InputKind.Keyboard && control.Code is not (>= 0x70 and <= 0x87) &&
+            Keyboard.FocusedElement is TextBoxBase { IsReadOnly: false })
+            return "Sal del campo de edición para usar este atajo de teclado. Las teclas de función siguen disponibles.";
+        return null;
     }
 
     protected override void OnActivated(EventArgs e)
@@ -107,7 +124,7 @@ public partial class ShellWindow : Window
         if (viewModel is null || session is null || closing)
             return;
         tray?.Set(!IsVisible || WindowState == WindowState.Minimized || session.Busy || session.Armed || session.AutoListening,
-            session.Busy, session.AutoListening && !session.Busy ? viewModel.ListeningLabel : viewModel.State);
+            session.Busy, session.Busy ? viewModel.State : viewModel.ListeningLabel);
         if (viewModel.SelectingPosition)
         {
             try { overlay.Show((string)FindResource("TextPickHint")); }
