@@ -19,7 +19,7 @@ namespace Zarek.AutoClicker.DesktopProbe;
 
 internal static class VisualEvidence
 {
-    public static int Run(string output, bool multi = false)
+    public static int Run(string output, bool multi = false, bool fix = false)
     {
         Directory.CreateDirectory(output);
         var temporary = Directory.CreateTempSubdirectory("Zarek-validacion-");
@@ -47,6 +47,11 @@ internal static class VisualEvidence
                 await Layout();
                 var model = (ShellViewModel)shell.DataContext;
                 model.Animations = false;
+                if (fix)
+                {
+                    await MultiFix(model);
+                    return;
+                }
                 if (multi)
                 {
                     await Multi(model);
@@ -222,6 +227,36 @@ internal static class VisualEvidence
 
             static MultiActionDefinition Definition(string name, InputBinding output, long interval) =>
                 new(Guid.NewGuid(), name, Output: output, IntervalUs: interval);
+        }
+
+        async Task MultiFix(ShellViewModel model)
+        {
+            shell.Height = 960;
+            model.Navigation.MultiAction.Execute(null);
+            var keyboard = new MultiActionDefinition(Guid.NewGuid(), "Tecla B", Output: InputBinding.Key('B'));
+            var mouse = new MultiActionDefinition(Guid.NewGuid(), "Clic izquierdo a 8 ms", Output: InputBinding.Mouse(MouseButton.Left),
+                IntervalUs: 8_000, HoldUs: 8_000, Position: PositionMode.Fixed, Point: new(550, 320));
+            model.MultiAction.Load(new([mouse, keyboard]));
+            await Layout();
+            Save("01-tarjetas-raton-y-teclado");
+            var mouseCard = model.MultiAction.Cards[0];
+            mouseCard.Hold.Milliseconds = "9";
+            await Layout();
+            if (!mouseCard.HasError || !mouseCard.Error!.Contains("supera el intervalo"))
+                throw new InvalidOperationException("La tarjeta no mostró el error de duración esperado.");
+            Save("02-duracion-incompatible");
+
+            mouseCard.Hold.Milliseconds = "8";
+            model.MultiAction.Load(new([mouse with { Name = "Rueda hacia abajo", Output = InputBinding.Wheel(WheelDirection.Down),
+                HoldUs = 0 }, keyboard]));
+            await Layout();
+            Save("03-tarjeta-rueda");
+            var wheel = model.MultiAction.Cards[0];
+            wheel.Output.ApplyCaptured(InputBinding.Key('1'));
+            if (wheel.Pointer || wheel.Fixed || !wheel.Pressable || !wheel.Hold.TryGet(out var hold) || hold != 1_000)
+                throw new InvalidOperationException("La transición de rueda a teclado no normalizó la configuración.");
+            await Layout();
+            Save("04-conversion-a-teclado");
         }
 
         void Save(string name, Window? window = null)

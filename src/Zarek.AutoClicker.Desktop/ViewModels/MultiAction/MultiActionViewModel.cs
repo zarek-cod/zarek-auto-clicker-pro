@@ -42,7 +42,9 @@ public sealed class MultiActionViewModel : Observable
         Export = new(() => Transfer(export: true), () => Cards.Count > 0 && !session.Capturing);
         session.StateChanged += RefreshCommands;
         session.MultiStatisticsChanged += UpdateMetrics;
-        session.MultiDraftValid = id => Cards.FirstOrDefault(card => card.Id == id)?.HasDraftError != true;
+        session.ReadMultiError = id => Cards.FirstOrDefault(card => card.Id == id)?.DraftError;
+        session.MultiStartFeedback += (id, message, shortcut) =>
+            Cards.FirstOrDefault(card => card.Id == id)?.SetStartError(message, shortcut);
         Load(initial);
     }
 
@@ -73,7 +75,7 @@ public sealed class MultiActionViewModel : Observable
     public bool CanConfigureGlobal => !session.Armed && !session.Busy;
 
     private bool CanStart => !session.SingleBusy && !session.Capturing &&
-        Cards.Any(card => card.Enabled && !card.Running) && Cards.All(card => !card.Enabled || !card.HasDraftError);
+        Cards.Any(card => card.Enabled && !card.Running);
 
     internal void Load(MultiActionProfile source)
     {

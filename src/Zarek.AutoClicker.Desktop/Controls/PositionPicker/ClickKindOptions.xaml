@@ -1,0 +1,7 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Controls.PositionPicker.ClickKindOptions" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UniformGrid Columns="2">
+        <RadioButton Content="{StaticResource TextSingle}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
+                     IsChecked="{Binding Single}" />
+        <RadioButton Content="{StaticResource TextDouble}" Style="{StaticResource Option}" IsChecked="{Binding Double}" />
+    </UniformGrid>
+</UserControl>

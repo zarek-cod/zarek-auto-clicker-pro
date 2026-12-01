@@ -112,7 +112,7 @@ public sealed class ShellViewModel : Observable
     public bool Listening => session.Listening;
     public string ListeningLabel => session.AutoListening ? "En segundo plano" :
         session.AutoSuspended ? "Escucha pausada" : Armed ? "Armado manual" :
-        !Listening ? "Escucha inactiva" : session.Foreground ? "Solo en la ventana" : "Durante la sesión";
+        !Listening ? "Escucha desactivada" : session.Foreground ? "Solo en la ventana" : "Durante la sesión";
     public bool Faulted => snapshot.State == EngineState.Faulted;
     public string Actions => snapshot.Actions.ToString("N0");
     public string Pulses => snapshot.Pulses.ToString("N0");

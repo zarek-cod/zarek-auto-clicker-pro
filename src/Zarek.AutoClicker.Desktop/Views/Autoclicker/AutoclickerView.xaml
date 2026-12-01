@@ -1,6 +1,7 @@
 <UserControl x:Class="Zarek.AutoClicker.Desktop.Views.Autoclicker.AutoclickerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:layout="clr-namespace:Zarek.AutoClicker.Desktop.Controls.Navigation"
+    xmlns:pointer="clr-namespace:Zarek.AutoClicker.Desktop.Controls.PositionPicker"
     xmlns:time="clr-namespace:Zarek.AutoClicker.Desktop.Controls.TimeInput"
     xmlns:capture="clr-namespace:Zarek.AutoClicker.Desktop.Controls.KeyCapture">
     <StackPanel>
@@ -47,11 +48,7 @@
 </StackPanel>
                         <capture:KeyCapture Label="{StaticResource TextOutput}" Assigned="{Binding OutputLabel}" CaptureCommand="{Binding CaptureOutput}"
                                             IsMouse="{Binding Mouse}" Capturing="{Binding CapturingOutput}" Feedback="{Binding OutputFeedback}" Margin="{StaticResource AfterField}" />
-                        <UniformGrid Columns="2" Margin="{StaticResource AfterField}" Visibility="{Binding MouseButtons, Converter={StaticResource Visible}}">
-                            <RadioButton GroupName="ClickKind" Content="{StaticResource TextSingle}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
-                                         IsChecked="{Binding Single}" />
-                            <RadioButton GroupName="ClickKind" Content="{StaticResource TextDouble}" Style="{StaticResource Option}" IsChecked="{Binding Double}" />
-                        </UniformGrid>
+                        <pointer:ClickKindOptions Margin="{StaticResource AfterField}" Visibility="{Binding MouseButtons, Converter={StaticResource Visible}}" />
                         <StackPanel Visibility="{Binding HasHold, Converter={StaticResource Visible}}">
                             <TextBlock Text="{StaticResource TextHold}" Margin="{StaticResource AfterTight}" />
                             <time:TimeInput DataContext="{Binding Hold}" />
@@ -83,29 +80,7 @@
     <Path Style="{StaticResource SectionIcon}" Data="{StaticResource IconTarget}" />
     <TextBlock Style="{StaticResource SectionTitle}" Text="{StaticResource TextPosition}" />
 </StackPanel>
-                        <UniformGrid Columns="2">
-                            <RadioButton GroupName="PositionMode" Content="{StaticResource TextFollow}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
-                                         IsChecked="{Binding Follow}" />
-                            <RadioButton GroupName="PositionMode" Content="{StaticResource TextFixed}" Style="{StaticResource Option}" IsChecked="{Binding Fixed}" />
-                        </UniformGrid>
-                        <StackPanel Margin="{StaticResource BeforeField}" Visibility="{Binding Fixed, Converter={StaticResource Visible}}">
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel Margin="{StaticResource FieldGap}">
-                                    <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextX}" />
-                                    <TextBox Style="{StaticResource NumericField}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{StaticResource TextX}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="{StaticResource FieldGap}">
-                                    <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextY}" />
-                                    <TextBox Style="{StaticResource NumericField}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{StaticResource TextY}" />
-                                </StackPanel>
-                                <Button Grid.Column="2" VerticalAlignment="Bottom" Content="{StaticResource TextPick}" Command="{Binding Pick}" />
-                            </Grid>
-                            <CheckBox Content="{StaticResource TextLock}" Style="{StaticResource Switch}" IsChecked="{Binding Lock}" Margin="{StaticResource BeforeField}" />
-                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextPositionHelp}" />
-                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextLockHelp}" Foreground="{DynamicResource RedBrush}"
-                                       Margin="{StaticResource BeforeField}" Visibility="{Binding Lock, Converter={StaticResource Visible}}" />
-                        </StackPanel>
+                        <pointer:PointerPositionOptions />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" IsEnabled="{Binding Editable}">

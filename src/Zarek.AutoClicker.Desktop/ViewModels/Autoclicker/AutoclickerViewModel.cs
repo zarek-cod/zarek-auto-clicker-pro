@@ -37,6 +37,7 @@ public sealed class AutoclickerViewModel : Observable
         };
         session.StateChanged += RefreshControls;
         session.ReadOptions = Read;
+        session.ReadSingleError = () => Error;
         session.SingleConfiguration = () => this.options;
         session.ReadBindings = () => (this.options.Start, this.options.Stop);
         Set(options);
@@ -53,6 +54,7 @@ public sealed class AutoclickerViewModel : Observable
     public bool Editable => !session.Busy && !session.Armed;
     public bool Mouse => options.Output.IsPointer;
     public bool MouseButtons => options.Output.Kind == InputKind.Mouse;
+    public bool ShowCursorLock => MouseButtons || Lock;
     public bool HasHold => !options.Output.IsDiscrete;
     public bool CanHoldShortcut => !options.Start.IsDiscrete;
     public bool StartMouse => options.Start.IsPointer;

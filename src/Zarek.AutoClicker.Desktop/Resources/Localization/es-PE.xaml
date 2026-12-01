@@ -108,4 +108,5 @@
     <sys:String x:Key="TextMultiDown">Bajar acción</sys:String>
     <sys:String x:Key="TextMultiClear">Borrar asignación</sys:String>
     <sys:String x:Key="TextMultiAdvanced">Opciones avanzadas</sys:String>
+    <sys:String x:Key="TextMultiPointer">Configuración del ratón</sys:String>
 </ResourceDictionary>

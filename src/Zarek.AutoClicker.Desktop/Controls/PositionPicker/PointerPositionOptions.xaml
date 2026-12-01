@@ -1,0 +1,31 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Controls.PositionPicker.PointerPositionOptions" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <UniformGrid Columns="2">
+            <RadioButton Content="{StaticResource TextFollow}" Style="{StaticResource Option}" Margin="{StaticResource FieldGap}"
+                         IsChecked="{Binding Follow}" />
+            <RadioButton Content="{StaticResource TextFixed}" Style="{StaticResource Option}" IsChecked="{Binding Fixed}" />
+        </UniformGrid>
+        <StackPanel Margin="{StaticResource BeforeField}" Visibility="{Binding Fixed, Converter={StaticResource Visible}}">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Margin="{StaticResource FieldGap}">
+                    <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextX}" />
+                    <TextBox Style="{StaticResource NumericField}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="{StaticResource TextX}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="{StaticResource FieldGap}">
+                    <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextY}" />
+                    <TextBox Style="{StaticResource NumericField}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="{StaticResource TextY}" />
+                </StackPanel>
+                <Button Grid.Column="2" VerticalAlignment="Bottom" Content="{StaticResource TextPick}" Command="{Binding Pick}" />
+            </Grid>
+            <StackPanel Visibility="{Binding ShowCursorLock, Converter={StaticResource Visible}}" Margin="{StaticResource BeforeField}">
+                <CheckBox Content="{StaticResource TextLock}" Style="{StaticResource Switch}" IsChecked="{Binding Lock}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextLockHelp}" Foreground="{DynamicResource RedBrush}"
+                           TextWrapping="Wrap" Margin="{StaticResource BeforeField}" Visibility="{Binding Lock, Converter={StaticResource Visible}}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextPositionHelp}" TextWrapping="Wrap" Margin="{StaticResource BeforeField}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>
