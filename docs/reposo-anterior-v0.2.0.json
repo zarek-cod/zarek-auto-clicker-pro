@@ -1,0 +1,38 @@
+[
+    {
+        "Version":  "0.1.0",
+        "StartupMs":  1241,
+        "Seconds":  5,
+        "CpuMs":  0,
+        "ResidentMiB":  159.55,
+        "PrivateMiB":  112.28,
+        "Threads":  16
+    },
+    {
+        "Version":  "0.1.1",
+        "StartupMs":  1202,
+        "Seconds":  5,
+        "CpuMs":  0,
+        "ResidentMiB":  166.01,
+        "PrivateMiB":  108.7,
+        "Threads":  16
+    },
+    {
+        "Version":  "0.1.1",
+        "StartupMs":  822,
+        "Seconds":  5,
+        "CpuMs":  0,
+        "ResidentMiB":  146.93,
+        "PrivateMiB":  95.09,
+        "Threads":  16
+    },
+    {
+        "Version":  "0.1.0",
+        "StartupMs":  852,
+        "Seconds":  5,
+        "CpuMs":  0,
+        "ResidentMiB":  159.27,
+        "PrivateMiB":  111.27,
+        "Threads":  16
+    }
+]

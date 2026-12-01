@@ -4,6 +4,7 @@
     xmlns:local="clr-namespace:Zarek.AutoClicker.Desktop.Views.Shell"
     xmlns:nav="clr-namespace:Zarek.AutoClicker.Desktop.Services.Navigation"
     xmlns:click="clr-namespace:Zarek.AutoClicker.Desktop.Views.Autoclicker"
+    xmlns:multi="clr-namespace:Zarek.AutoClicker.Desktop.Views.MultiAction"
     xmlns:settings="clr-namespace:Zarek.AutoClicker.Desktop.Views.Settings"
     xmlns:about="clr-namespace:Zarek.AutoClicker.Desktop.Views.About"
     xmlns:footer="clr-namespace:Zarek.AutoClicker.Desktop.Controls.StatusIndicator"
@@ -62,6 +63,18 @@
                             </Style>
                         </click:AutoclickerView.Style>
                     </click:AutoclickerView>
+                    <multi:MultiActionView DataContext="{Binding MultiAction}">
+                        <multi:MultiActionView.Style>
+                            <Style TargetType="multi:MultiActionView">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.Navigation.Current, RelativeSource={RelativeSource AncestorType=Window}}" Value="{x:Static nav:Page.MultiAction}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </multi:MultiActionView.Style>
+                    </multi:MultiActionView>
                     <settings:SettingsView>
                         <settings:SettingsView.Style>
                             <Style TargetType="settings:SettingsView">

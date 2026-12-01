@@ -1,17 +1,17 @@
 # ZAREK AUTO CLICKER PRO
 
-Autoclicker individual para Windows x64 desarrollado en C# y WPF. La v0.1.1 incorpora ZAREK ELECTRIC 2.0, rueda vertical, escucha optativa en segundo plano y supervisión de emergencia independiente de la interfaz.
+Automatización local de teclado y ratón para Windows x64, desarrollada en C# y WPF. La v0.2.0 incorpora Multiacción al Autoclicker individual y conserva el tema ZAREK ELECTRIC 2.0, la escucha optativa en segundo plano y la supervisión de emergencia.
 
-![Autoclicker con el tema ZAREK ELECTRIC 2.0](docs/capturas-v0.1.1/01-autoclicker.png)
+![Multiacción en ejecución con el tema ZAREK ELECTRIC 2.0](docs/capturas-v0.2.0/10-en-ejecucion.png)
 
 ## Ediciones portables
 
-Compila o empaqueta la rama de revisión para obtener la v0.1.1. La [versión preliminar publicada v0.1.0](https://github.com/zarek-cod/zarek-auto-clicker-pro/releases/tag/v0.1.0) sigue disponible.
+Compila o empaqueta la rama de revisión para obtener la v0.2.0. Sigue disponible la [versión preliminar publicada v0.1.0](https://github.com/zarek-cod/zarek-auto-clicker-pro/releases/tag/v0.1.0).
 
 | Edición | Requisitos | Carpeta generada |
 |---|---|---|
-| Autocontenida | Windows x64 y el runtime incluido .NET Desktop 10.0.15 | `artifacts/v0.1.1/portable-autocontenido/` |
-| Ligera | Windows x64 y .NET Desktop Runtime x64 10.0.15 o una revisión posterior de .NET 10 | `artifacts/v0.1.1/portable-ligero/` |
+| Autocontenida | Windows x64 y el runtime incluido .NET Desktop 10.0.15 | `artifacts/v0.2.0/portable-autocontenido/` |
+| Ligera | Windows x64 y .NET Desktop Runtime x64 10.0.15 o una revisión posterior de .NET 10 | `artifacts/v0.2.0/portable-ligero/` |
 
 Extrae el ZIP completo y abre `Zarek.AutoClicker.Desktop.exe`. Ambas ediciones usan las mismas preferencias locales y conservan las funciones. [Descargas oficiales de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)
 
@@ -23,9 +23,13 @@ Extrae el ZIP completo y abre `Zarek.AutoClicker.Desktop.exe`. Ambas ediciones u
 4. Detén la sesión con el botón, el atajo asignado o **Ctrl + Shift + F10**. La emergencia pausa la escucha en segundo plano hasta que la reactives.
 5. Si eliges **Posición fija**, usa la mira o escribe coordenadas físicas X/Y. El bloqueo requiere que Windows confirme la reserva de emergencia y que el supervisor independiente esté disponible.
 
-La frecuencia medida corresponde a acciones enviadas. Las pulsaciones contabilizan pares de bajada y subida o pasos de rueda. La recepción depende de la ventana de destino. Usa la automatización en destinos autorizados.
+En **Multiacción**, agrega una tarjeta por entrada. Las opciones avanzadas de cada tarjeta incluyen duración, retraso, límite, repetición, coordenadas y atajos opcionales. **Iniciar todas** ejecuta las acciones habilitadas. Las de tipo **Mantener** se inician con su propio atajo. Puedes detener una tarjeta y dejar que las demás continúen. Duplicar conserva los parámetros y deja la copia deshabilitada y con las asignaciones vacías.
 
-Las preferencias se guardan en `%LOCALAPPDATA%\ZAREK\AutoClickerPro\preferences.json`. El programa funciona localmente, sin cuentas ni telemetría de uso.
+Multiacción admite 50 tarjetas, con un límite combinado de 500 pulsaciones objetivo por segundo. Las acciones comparten el cursor y las de ratón esperan su turno para moverlo. El bloqueo requiere la misma posición fija en todas las acciones de ratón de la sesión. El Autoclicker y Multiacción se ejecutan de forma mutuamente excluyente.
+
+La frecuencia muestra comienzos de acciones completadas. Multiacción registra cada bajada enviada o paso de rueda como una pulsación. Un doble clic completo suma una acción y dos pulsaciones. Una pulsación interrumpida puede contar sin completar una acción. La recepción se puede medir en la aplicación de destino. Usa la automatización en destinos autorizados.
+
+Las preferencias se guardan en `%LOCALAPPDATA%\ZAREK\AutoClickerPro\preferences.json`. Multiacción permite importar y exportar las tarjetas en JSON. La ejecución siempre se restaura detenida. El programa funciona localmente, sin cuentas ni telemetría de uso.
 
 ## Compilar, probar y empaquetar
 

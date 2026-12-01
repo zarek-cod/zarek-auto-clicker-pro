@@ -1,13 +1,10 @@
-# Fases posteriores — no implementar ahora
+# Hoja de ruta
 
-## Fase 2. Multiacción
+## Fase 2 · Multiacción (v0.2.0)
 
-Cada acción tendrá identidad estable, entrada normalizada, intervalo, duración, retraso, límite, repetición y posición. El estado y las métricas pertenecerán a cada identificador. La validación de identidad impedirá duplicados antes de registrar disparadores.
+El planificador central, las tarjetas independientes, la captura Win32, el JSON y las métricas se integran en la rama dependiente de la v0.1.1. La validación todavía incluye pruebas de hardware, Windows 10 y monitores con escalado mixto. [Estado de validación](../VALIDATION.md)
 
-Un único planificador monotónico mantendrá una cola por siguiente vencimiento con un desempate estable. Las emisiones se serializarán y cada acción conservará control sobre sus entradas pendientes. El cursor, el temporizador y el adaptador de entrada seguirán compartidos. Se resolverá la competencia por la posición con una política explícita. Los vencimientos atrasados se omitirán sin acumular ráfagas.
+## Fases posteriores
 
-La parada global cancelará la cola y liberará todos los recursos adquiridos. La UI seguirá recibiendo métricas por lotes, desglosadas por identificador. La captura, la validación y los adaptadores actuales se reutilizarán antes de introducir persistencia de Multiacción.
-
-Fase 3: Macros con grabación explícita y visible, edición, reproducción, guardado local e importación. No grabar por defecto ni retener datos sensibles.
-
-Fase 4: perfiles avanzados, pulido, empaquetado MSIX, certificación y pruebas Windows 10/11. No afirmar aprobación anticipada de Microsoft Store.
+- **Fase 3 · Macros.** Grabación explícita y visible, edición, reproducción e intercambio local. La grabación empieza por decisión del usuario y evita retener datos sensibles.
+- **Fase 4 · Distribución.** Perfiles avanzados, pulido, empaquetado MSIX, certificación y pruebas adicionales en Windows 10 y 11. La publicación en Microsoft Store requiere validación y autorización independientes.

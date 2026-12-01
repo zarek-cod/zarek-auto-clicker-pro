@@ -37,6 +37,7 @@ public sealed class AutoclickerViewModel : Observable
         };
         session.StateChanged += RefreshControls;
         session.ReadOptions = Read;
+        session.SingleConfiguration = () => this.options;
         session.ReadBindings = () => (this.options.Start, this.options.Stop);
         Set(options);
     }

@@ -7,6 +7,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Zarek.AutoClicker.Core.Contracts;
 using Zarek.AutoClicker.Core.Models;
+using Zarek.AutoClicker.Core.Models.MultiAction;
+using Zarek.AutoClicker.Desktop.Controls.ActionCard;
 using Zarek.AutoClicker.Desktop.Controls.Dialogs;
 using Zarek.AutoClicker.Desktop.Services;
 using Zarek.AutoClicker.Desktop.ViewModels.Shell;
@@ -17,7 +19,7 @@ namespace Zarek.AutoClicker.DesktopProbe;
 
 internal static class VisualEvidence
 {
-    public static int Run(string output)
+    public static int Run(string output, bool multi = false)
     {
         Directory.CreateDirectory(output);
         var temporary = Directory.CreateTempSubdirectory("Zarek-validacion-");
@@ -45,6 +47,11 @@ internal static class VisualEvidence
                 await Layout();
                 var model = (ShellViewModel)shell.DataContext;
                 model.Animations = false;
+                if (multi)
+                {
+                    await Multi(model);
+                    return;
+                }
                 Save("01-autoclicker");
                 model.Navigation.Settings.Execute(null);
                 await Layout();
@@ -116,7 +123,7 @@ internal static class VisualEvidence
                 result = 1;
                 File.WriteAllText(Path.Combine(output, "error-visual.txt"), error.ToString());
             }
-            shell.Close();
+            finally { shell.Close(); }
         };
         try
         {
@@ -129,6 +136,92 @@ internal static class VisualEvidence
         {
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             shell.UpdateLayout();
+        }
+
+        async Task Multi(ShellViewModel model)
+        {
+            shell.Height = 990;
+            await Layout();
+            Save("14-autoclicker");
+            model.Navigation.MultiAction.Execute(null);
+            await Layout();
+            Save("01-sin-acciones");
+            var items = new[]
+            {
+                Definition("Atajo 1", InputBinding.Key('1'), 100_000),
+                Definition("Atajo 6", InputBinding.Key('6'), 50_000),
+                Definition("Letra B", InputBinding.Key('B'), 250_000),
+                Definition("Clic derecho", InputBinding.Mouse(MouseButton.Right), 500_000),
+                Definition("Clic izquierdo", InputBinding.Mouse(MouseButton.Left), 1_000_000),
+                Definition("Botón lateral", InputBinding.Mouse(MouseButton.X1), 200_000)
+            };
+            foreach (var count in new[] { 1, 3, 6 })
+            {
+                model.MultiAction.Load(new(items[..count]));
+                await Layout();
+                Save($"0{count switch { 1 => 2, 3 => 3, _ => 4 }}-acciones-{count}");
+            }
+            var scroller = (ScrollViewer)shell.FindName("PageScroll");
+            scroller.ScrollToEnd();
+            await Layout();
+            Save("04b-acciones-6-desplazadas");
+            scroller.ScrollToTop();
+            var first = model.MultiAction.Cards[0].Output;
+            first.SetFeedback(CaptureFeedback.Listening);
+            await Layout();
+            Save("05-capsula-en-captura");
+            first.SetFeedback(CaptureFeedback.Assigned);
+            model.MultiAction.Cards[3].Name = "Botón de prueba";
+            model.MultiAction.Cards[3].Output.ApplyCaptured(InputBinding.Mouse(MouseButton.Middle));
+            await Layout();
+            Save("06-boton-del-raton-asignado");
+            model.MultiAction.Cards[1].Output.ApplyCaptured(items[0].Output);
+            await Layout();
+            Save("07-entrada-duplicada");
+            model.Notifications.Dismiss.Execute(null);
+
+            model.MultiAction.Load(new([items[3] with { Position = PositionMode.Fixed, Point = new(550, 320) }, items[0]]));
+            await Layout();
+            var cards = Descendants<ActionCard>(shell).ToArray();
+            FindExpander(cards[0]).IsExpanded = true;
+            await Layout();
+            Save("08-tiempos-avanzados");
+            var pick = Descendants<Button>(cards[0]).Single(x => Equals(x.Content, app.FindResource("TextPick")));
+            pick.BringIntoView();
+            await Layout();
+            Save("09-coordenadas-fijas");
+            FindExpander(cards[0]).IsExpanded = false;
+            model.Navigation.Autoclicker.Execute(null);
+            model.Navigation.MultiAction.Execute(null);
+            model.MultiAction.Load(new(items[..3]));
+            model.MultiAction.StartAll.Execute(null);
+            await Task.Delay(650);
+            await Layout();
+            if (model.MultiAction.Active != 3)
+                throw new InvalidOperationException(model.Notifications.Message ?? "No se iniciaron las tres acciones de la sonda visual.");
+            Save("10-en-ejecucion");
+            model.MultiAction.Cards[0].Stop.Execute(null);
+            await Task.Delay(350);
+            await Layout();
+            if (model.MultiAction.Active != 2)
+                throw new InvalidOperationException("La detención individual de la sonda visual no dejó dos acciones activas.");
+            Save("11-detencion-individual");
+            model.MultiAction.StopAll.Execute(null);
+            await Task.Delay(250);
+            shell.Width = 760;
+            shell.Height = 650;
+            await Layout();
+            Save("12-ventana-compacta");
+            foreach (var scale in new[] { 1.25, 1.5, 2.0 })
+            {
+                shell.Width = Math.Min(1170, Math.Floor(1920 / scale));
+                shell.Height = Math.Min(990, Math.Floor(1080 / scale));
+                await Layout();
+                Save($"13-disposicion-dpi-{scale * 100:0}");
+            }
+
+            static MultiActionDefinition Definition(string name, InputBinding output, long interval) =>
+                new(Guid.NewGuid(), name, Output: output, IntervalUs: interval);
         }
 
         void Save(string name, Window? window = null)
@@ -154,16 +247,14 @@ internal static class VisualEvidence
     }
 
     private static Expander FindExpander(DependencyObject parent)
+        => Descendants<Expander>(parent).First();
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
     {
-        var pending = new Stack<DependencyObject>();
-        pending.Push(parent);
-        while (pending.TryPop(out var visual))
-        {
-            if (visual is Expander result)
-                return result;
-            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(visual); i++)
-                pending.Push(VisualTreeHelper.GetChild(visual, i));
-        }
-        throw new InvalidOperationException("No se encontró la sección de tiempos avanzados.");
+        if (parent is T match)
+            yield return match;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(parent, i)))
+                yield return child;
     }
 }

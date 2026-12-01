@@ -14,6 +14,7 @@ public sealed class AutomationEngine(
     private Task worker = Task.CompletedTask;
     private StopReason requested;
     private long sessionTimestamp;
+    private int physicalOwner;
 
     public EngineSnapshot Snapshot
     {
@@ -38,6 +39,7 @@ public sealed class AutomationEngine(
             }
 
             requested = StopReason.None;
+            Volatile.Write(ref physicalOwner, 0);
             var session = new CancellationTokenSource();
             cancellation = session;
             sessionTimestamp = Stopwatch.GetTimestamp();
@@ -61,6 +63,17 @@ public sealed class AutomationEngine(
                 cancellation.Cancel();
             }
             return worker;
+        }
+    }
+
+    public void StopForPhysicalInput()
+    {
+        lock (gate)
+        {
+            if (cancellation is null)
+                return;
+            Volatile.Write(ref physicalOwner, 1);
+            _ = Stop(StopReason.PhysicalConflict);
         }
     }
 
@@ -151,8 +164,11 @@ public sealed class AutomationEngine(
                 }
                 finally
                 {
-                    output.Release(options.Output);
-                    Mark(pulse: true);
+                    if (Volatile.Read(ref physicalOwner) == 0)
+                    {
+                        output.Release(options.Output);
+                        Mark(pulse: true);
+                    }
                 }
                 return complete;
             }

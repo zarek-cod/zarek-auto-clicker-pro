@@ -85,4 +85,27 @@
     <sys:String x:Key="TextConfirm">Confirmar</sys:String>
     <sys:String x:Key="TextCancel">Cancelar</sys:String>
     <sys:String x:Key="TextRateLimited">En esta sesión, Windows mantiene una frecuencia inferior a la solicitada.</sys:String>
+    <sys:String x:Key="TextMultiConfigured">Configuradas</sys:String>
+    <sys:String x:Key="TextMultiCardsSummary">Tarjetas / habilitadas / activas</sys:String>
+    <sys:String x:Key="TextMultiActive">Activas</sys:String>
+    <sys:String x:Key="TextMultiTarget">Objetivo</sys:String>
+    <sys:String x:Key="TextMultiEnabledTarget">Objetivo habilitadas</sys:String>
+    <sys:String x:Key="TextMultiMeasured">Medida</sys:String>
+    <sys:String x:Key="TextMultiAdd">Agregar acción</sys:String>
+    <sys:String x:Key="TextMultiStartAll">Iniciar todas</sys:String>
+    <sys:String x:Key="TextMultiStopAll">Detener todas</sys:String>
+    <sys:String x:Key="TextMultiImport">Importar</sys:String>
+    <sys:String x:Key="TextMultiExport">Exportar</sys:String>
+    <sys:String x:Key="TextMultiGlobalShortcuts">Atajos globales</sys:String>
+    <sys:String x:Key="TextMultiEmpty">Agrega una acción y asigna la tecla, el botón o la rueda que quieres automatizar.</sys:String>
+    <sys:String x:Key="TextMultiName">Nombre de la acción</sys:String>
+    <sys:String x:Key="TextMultiEnabled">Habilitar acción</sys:String>
+    <sys:String x:Key="TextMultiStartShortcut">Atajo para iniciar</sys:String>
+    <sys:String x:Key="TextMultiStopShortcut">Atajo para detener</sys:String>
+    <sys:String x:Key="TextMultiDuplicate">Duplicar</sys:String>
+    <sys:String x:Key="TextMultiRemove">Eliminar</sys:String>
+    <sys:String x:Key="TextMultiUp">Subir acción</sys:String>
+    <sys:String x:Key="TextMultiDown">Bajar acción</sys:String>
+    <sys:String x:Key="TextMultiClear">Borrar asignación</sys:String>
+    <sys:String x:Key="TextMultiAdvanced">Opciones avanzadas</sys:String>
 </ResourceDictionary>

@@ -1,13 +1,17 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Zarek.AutoClicker.Core.Contracts;
 using Zarek.AutoClicker.Core.Models;
+using Zarek.AutoClicker.Core.Models.MultiAction;
 using Zarek.AutoClicker.Core.Validation;
+using Zarek.AutoClicker.Core.Validation.MultiAction;
 using Zarek.AutoClicker.Engine.Autoclicker;
+using Zarek.AutoClicker.Engine.MultiAction;
 using Zarek.AutoClicker.Engine.Safety;
 using Zarek.AutoClicker.Windows.Cursor;
 using Zarek.AutoClicker.Windows.Displays;
@@ -31,14 +35,21 @@ internal sealed class SessionController : IDisposable
     private readonly DispatcherTimer timer;
     private readonly HotkeyRegistration hotkeys;
     private readonly AutomationEngine engine;
+    private readonly MultiActionEngine multi;
+    private readonly MultiActionShortcuts multiKeys = new();
     private CaptureTarget? capture;
     private CaptureSelection? selection;
+    private SelectionMode selectionMode;
+    private Action<SelectionResult>? captureResult;
+    private Action<CaptureFeedback>? captureFeedback;
     private InputBinding? swallowed;
     private InputBinding? heldStart;
+    private InputBinding? singleOutput;
     private long swallowedSince;
     private EmergencyMonitor? emergency;
-    private bool blocked, active, armed, started, disposed, autoRequested, autoSuspended, visible = true;
+    private bool blocked, active, armed, started, multiStarted, lastWasMulti, disposed, autoRequested, autoSuspended, visible = true;
     private EngineSnapshot last = new(EngineState.Idle);
+    private MultiActionSnapshot lastMulti = MultiActionSnapshot.Empty;
 
     public SessionController(HwndSource source, IInputOutput? output = null)
     {
@@ -46,10 +57,14 @@ internal sealed class SessionController : IDisposable
         dispatcher = source.Dispatcher;
         hotkeys = new(source.Handle);
         safety = new(() => Volatile.Read(ref emergency)?.Available == true);
-        engine = new(() => new WaitableSessionClock(), output ?? new SendInputOutput(), cursor);
+        var transport = output ?? new SendInputOutput();
+        engine = new(() => new WaitableSessionClock(), transport, cursor);
+        multi = new(() => new WaitableSessionClock(), transport, cursor);
         input.Received = Receive;
-        input.Track = key => capture is not null || swallowed is { } pending && pending.SameControl(key) ||
-            ReadBindings?.Invoke() is { } keys && (keys.Start.SameControl(key) || keys.Stop.SameControl(key));
+        input.Track = key => Capturing || swallowed is { } pending && pending.SameControl(key) ||
+            ReadBindings?.Invoke() is { } keys && (keys.Start.SameControl(key) || keys.Stop.SameControl(key)) ||
+            multiKeys.Tracks(key) || multiStarted && multi.Tracks(key) ||
+            started && singleOutput is { } bindingOutput && bindingOutput.SameControl(key);
         input.Failed = () => Post(() => Disarm(StopReason.Safety));
         source.AddHook(WindowMessage);
         timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(200) };
@@ -58,27 +73,52 @@ internal sealed class SessionController : IDisposable
 
     public event Action? StateChanged;
     public event Action? StatisticsChanged;
+    public event Action? MultiStatisticsChanged;
     public event Action<string?>? Notice;
     public event Action<CaptureTarget, InputBinding>? Captured;
     public event Action<ScreenPoint>? PositionCaptured;
     public event Action<CaptureTarget, CaptureFeedback>? CaptureChanged;
     public Func<AutomationOptions?>? ReadOptions { get; set; }
     public Func<(InputBinding Start, InputBinding Stop)>? ReadBindings { get; set; }
+    public Func<AutomationOptions>? SingleConfiguration { get; set; }
+    public Func<Guid, bool>? MultiDraftValid { get; set; }
     public Func<PhysicalEvent, bool>? CanStartShortcut { get; set; }
-    public EngineSnapshot Snapshot => engine.Snapshot;
+    private MultiActionProfile profile = MultiActionProfile.Empty;
+    public MultiActionSnapshot MultiSnapshot => multi.Snapshot;
+    public EngineSnapshot Snapshot
+    {
+        get
+        {
+            if (!lastWasMulti)
+                return engine.Snapshot;
+            var stats = multi.Snapshot;
+            var running = stats.Actions.Where(action => action.Active).ToArray();
+            return new(stats.State, stats.Actions.Sum(action => action.Completed), stats.Actions.Sum(action => action.Pulses),
+                (running.Length > 0 ? running : stats.Actions).Sum(action => action.MeasuredHz),
+                stats.Elapsed, stats.Reason, stats.Error, running.Sum(action => action.TargetHz));
+        }
+    }
     public bool Armed => armed;
     public bool Foreground => active;
     public bool AutoListening => autoRequested && !autoSuspended;
     public bool AutoSuspended => autoRequested && autoSuspended;
-    public bool Listening => input.Listening && (active || armed || AutoListening || started) && !blocked;
-    public bool Busy => started;
+    public bool Listening => input.Listening && (active || armed || AutoListening || Busy) && !blocked;
+    public bool Busy => started || multiStarted;
+    public bool SingleBusy => started;
+    public bool MultiBusy => multiStarted;
+    public bool MultiActive(Guid id) => multi.IsActive(id);
+    public bool Capturing => selection is not null;
+    public bool Picking => Capturing && selectionMode == SelectionMode.Point;
     public CaptureTarget? Capture => capture;
     public bool Contains(ScreenPoint point) => cursor.Contains(point);
     public void SetVisible(bool value)
     {
         visible = value;
         if (value)
+        {
             StatisticsChanged?.Invoke();
+            MultiStatisticsChanged?.Invoke();
+        }
     }
 
     public void SetActive(bool value)
@@ -92,15 +132,38 @@ internal sealed class SessionController : IDisposable
 
     public string? CheckShortcuts(AutomationOptions options, bool checkEmergency = true) =>
         AutomationRules.ValidateBindings(options) ?? hotkeys.Probe(options.Start) ?? hotkeys.Probe(options.Stop) ??
+        MultiActionRules.Validate(profile, options, HotkeyRegistration.DoubleClickWindowUs) ??
         (checkEmergency && emergency?.Available != true ? hotkeys.Probe(InputBinding.Emergency) : null);
+
+    public string? CheckMulti(MultiActionProfile value, bool native)
+    {
+        var error = MultiActionRules.Validate(value, SingleConfiguration?.Invoke(), HotkeyRegistration.DoubleClickWindowUs);
+        if (error is not null || !native)
+            return error;
+        foreach (var binding in MultiActionRules.Shortcuts(value))
+            if (hotkeys.Probe(binding) is { } conflict)
+                return conflict;
+        return null;
+    }
+
+    public void SetMultiProfile(MultiActionProfile value)
+    {
+        profile = value;
+        multiKeys.Configure(value);
+    }
 
     private string? Prepare(AutomationOptions options)
     {
         if (blocked || !hotkeys.SessionNotifications || !WindowsCursor.InputDesktopAccessible())
             return "Windows no confirmó que el escritorio interactivo esté disponible.";
         var error = CheckShortcuts(options, checkEmergency: false);
-        if (error is not null)
-            return error;
+        return error ?? CheckMulti(profile, native: true) ?? EnsureEmergency();
+    }
+
+    private string? EnsureEmergency()
+    {
+        if (blocked || !hotkeys.SessionNotifications || !WindowsCursor.InputDesktopAccessible())
+            return "Windows no confirmó que el escritorio interactivo esté disponible.";
         if (!input.Start())
             return "Windows no permitió observar las entradas físicas.";
         if (emergency?.Available == true)
@@ -174,11 +237,70 @@ internal sealed class SessionController : IDisposable
             Start(options, null);
     }
 
-    public void Stop(StopReason reason = StopReason.Requested) => _ = engine.Stop(reason);
+    public void Stop(StopReason reason = StopReason.Requested)
+    {
+        _ = engine.Stop(reason);
+        _ = multi.Stop(reason);
+    }
+
+    public void StopMultiAction(Guid id) => multi.StopAction(id);
+    public void StopAllMulti() => _ = multi.Stop();
+
+    public void StartAllMulti()
+    {
+        var ids = profile.Actions.Where(action => action.Enabled && action.Repeat != RepeatMode.WhilePressed)
+            .Select(action => action.Id).ToArray();
+        if (ids.Length == 0)
+        {
+            Notice?.Invoke("Habilita y asigna una acción. Las acciones de tipo Mantener se inician con su atajo individual.");
+            return;
+        }
+        StartMulti(ids);
+    }
+
+    public void StartMultiAction(Guid id)
+    {
+        var action = profile.Actions.FirstOrDefault(item => item.Id == id);
+        if (action is null)
+            return;
+        if (action.Repeat == RepeatMode.WhilePressed)
+        {
+            Notice?.Invoke($"Mantén pulsado {HotkeyRegistration.Describe(action.Start!.Value)} para iniciar {action.Name}.");
+            return;
+        }
+        StartMulti([id]);
+    }
+
+    private bool StartMulti(Guid[] ids)
+    {
+        if (started || Capturing || disposed)
+            return false;
+        if (MultiDraftValid is { } valid && ids.Any(id => !valid(id)))
+        {
+            Notice?.Invoke("Revisa los campos pendientes antes de iniciar Multiacción.");
+            return false;
+        }
+        var error = CheckMulti(profile, native: true) ?? EnsureEmergency();
+        if (error is null)
+        {
+            if (!multiStarted) safety.Enable();
+            error = multi.Start(profile, ids, safety, HotkeyRegistration.DoubleClickWindowUs, SingleConfiguration?.Invoke());
+        }
+        if (error is null)
+        {
+            lastWasMulti = multiStarted = true;
+            Notice?.Invoke(null);
+        }
+        else
+            Notice?.Invoke(error);
+        RefreshHook();
+        StateChanged?.Invoke();
+        return error is null;
+    }
 
     private void Start(AutomationOptions options, InputBinding? hold)
     {
-        if (started || capture is not null || disposed)
+        if (Busy || Capturing || disposed)
             return;
         var error = Prepare(options);
         if (error is null)
@@ -187,6 +309,8 @@ internal sealed class SessionController : IDisposable
             if (engine.Start(options, safety, HotkeyRegistration.DoubleClickWindowUs))
             {
                 started = true;
+                lastWasMulti = false;
+                singleOutput = options.Output;
                 heldStart = hold;
                 Notice?.Invoke(null);
             }
@@ -208,21 +332,39 @@ internal sealed class SessionController : IDisposable
             CancelCapture();
             return;
         }
-        if (!input.Start())
-        {
-            Notice?.Invoke("Windows no permitió iniciar la captura física.");
-            return;
-        }
-
-        // El botón WPF ejecuta su comando después de soltar el gesto de activación.
-        capture = target;
-        selection = new(target switch
+        BeginCapture(target switch
         {
             CaptureTarget.Position => SelectionMode.Point,
             CaptureTarget.Output => SelectionMode.Control,
             _ => SelectionMode.Shortcut
-        }, TimeProvider.System);
-        CaptureChanged?.Invoke(target, CaptureFeedback.Listening);
+        }, result =>
+        {
+            if (target == CaptureTarget.Position)
+                PositionCaptured?.Invoke(result.Point);
+            else
+                Captured?.Invoke(target, result.Input);
+        }, feedback => CaptureChanged?.Invoke(target, feedback), target);
+    }
+
+    public void BeginCapture(SelectionMode mode, Action<SelectionResult> result,
+        Action<CaptureFeedback> feedback, CaptureTarget? target = null)
+    {
+        if (!active || started || disposed || Armed && !multiStarted)
+            return;
+        if (!input.Start())
+        {
+            feedback(CaptureFeedback.Conflict);
+            Notice?.Invoke("Windows no permitió iniciar la captura física.");
+            return;
+        }
+        CancelCapture();
+        // Button ejecuta el comando después de soltar el gesto de activación.
+        capture = target;
+        selectionMode = mode;
+        captureResult = result;
+        captureFeedback = feedback;
+        selection = new(mode, TimeProvider.System);
+        feedback(CaptureFeedback.Listening);
         Notice?.Invoke(null);
         RefreshHook();
         StateChanged?.Invoke();
@@ -230,11 +372,14 @@ internal sealed class SessionController : IDisposable
 
     public void CancelCapture(string? notice = null, CaptureFeedback feedback = CaptureFeedback.Cancelled)
     {
-        if (capture is not { } target)
+        if (selection is null)
             return;
+        var signal = captureFeedback;
         capture = null;
         selection = null;
-        CaptureChanged?.Invoke(target, feedback);
+        captureResult = null;
+        captureFeedback = null;
+        signal?.Invoke(feedback);
         if (notice is not null)
             Notice?.Invoke(notice);
         RefreshHook();
@@ -246,6 +391,17 @@ internal sealed class SessionController : IDisposable
         if (value.Injected)
             return false;
 
+        if (value.Down && !value.Repeated)
+        {
+            if (multiStarted && multi.PhysicalDown(value.Control))
+                return false;
+            if (started && singleOutput is { } output && output.SameControl(value.Control))
+            {
+                engine.StopForPhysicalInput();
+                return false;
+            }
+        }
+
         if (swallowed is { } ignored && ignored.SameControl(value.Control))
         {
             if (!value.Down)
@@ -253,9 +409,7 @@ internal sealed class SessionController : IDisposable
             return true;
         }
 
-        if (capture is { } target)
-            return CaptureInput(target, value);
-
+        multiKeys.Release(value, StopMultiAction);
         if (heldStart is { } hold && (!value.Down && hold.SameControl(value.Control) ||
             value.Control.IsModifier && hold.Modifiers != value.Modifiers))
         {
@@ -263,19 +417,45 @@ internal sealed class SessionController : IDisposable
             Stop();
         }
 
+        var multiGesture = Listening ? multiKeys.Find(value) : null;
+        if (multiStarted && multiGesture is { Starts: false } stopMulti)
+        {
+            if (stopMulti.ActionId is { } id)
+            {
+                if (multi.IsActive(id))
+                {
+                    StopMultiAction(id);
+                    return false;
+                }
+            }
+            else
+            {
+                StopAllMulti();
+                return false;
+            }
+        }
+        if (Capturing)
+            return CaptureInput(value);
+
+        if (multiGesture is { Starts: true } startMulti)
+        {
+            Post(() => RouteMultiStart(startMulti, value));
+            return false;
+        }
+
         if (!value.Down || value.Repeated || !Listening || ReadBindings?.Invoke() is not { } bindings)
             return false;
         var stop = Matches(bindings.Stop, value);
-        if (!stop && (started || !Matches(bindings.Start, value)))
+        if (!stop && (Busy || !Matches(bindings.Start, value)))
             return false;
         // Las pulsaciones de terceros pasan sin modificar. Solo se evalúan las asignaciones.
         Post(() =>
         {
-            if (disposed || capture is not null || !Listening)
+            if (disposed || Capturing || !Listening)
                 return;
             if (stop)
-                Stop();
-            else if (!started && CanStartShortcut?.Invoke(value) != false &&
+                _ = engine.Stop();
+            else if (!Busy && CanStartShortcut?.Invoke(value) != false &&
                 ReadOptions?.Invoke() is { } options && Matches(options.Start, value) &&
                 (options.Repeat != RepeatMode.WhilePressed || input.IsDown(value.Control)))
                 Start(options, options.Repeat == RepeatMode.WhilePressed ? options.Start : null);
@@ -283,7 +463,27 @@ internal sealed class SessionController : IDisposable
         return false;
     }
 
-    private bool CaptureInput(CaptureTarget target, PhysicalEvent value)
+    private void RouteMultiStart(MultiActionShortcuts.Gesture gesture, PhysicalEvent value)
+    {
+        if (disposed || Capturing || !Listening || started || CanStartShortcut?.Invoke(value) == false ||
+            multiKeys.Find(value) != gesture)
+            return;
+        if (gesture.ActionId is not { } id)
+        {
+            StartAllMulti();
+            return;
+        }
+        var definition = profile.Actions.FirstOrDefault(action => action.Id == id && action.Enabled);
+        if (definition is null)
+            return;
+        var holding = definition.Repeat == RepeatMode.WhilePressed;
+        if (holding && !input.IsDown(value.Control))
+            return;
+        if (StartMulti([id]) && holding)
+            multiKeys.Hold(id, gesture.Binding);
+    }
+
+    private bool CaptureInput(PhysicalEvent value)
     {
         var current = selection;
         var result = current?.Observe(value) ?? default;
@@ -295,15 +495,12 @@ internal sealed class SessionController : IDisposable
         {
             if (!ReferenceEquals(selection, current) || !active)
                 return;
+            var accept = captureResult;
             var cancelled = result.Status == SelectionStatus.Cancelled;
             CancelCapture(cancelled ? "Captura cancelada." : null,
                 cancelled ? CaptureFeedback.Cancelled : CaptureFeedback.Assigned);
-            if (cancelled)
-                return;
-            if (target == CaptureTarget.Position)
-                PositionCaptured?.Invoke(result.Point);
-            else
-                Captured?.Invoke(target, result.Input);
+            if (!cancelled)
+                accept?.Invoke(result);
         });
         return result.Swallow;
     }
@@ -358,9 +555,9 @@ internal sealed class SessionController : IDisposable
         if (swallowed is not null && Stopwatch.GetElapsedTime(swallowedSince) > TimeSpan.FromSeconds(2))
             swallowed = null;
 
-        if (started && (emergency?.Available != true || !input.Listening || !WindowsCursor.InputDesktopAccessible()))
+        if (Busy && (emergency?.Available != true || !input.Listening || !WindowsCursor.InputDesktopAccessible()))
             Disarm(StopReason.Safety);
-        else if (started)
+        else if (Busy)
             safety.Beat();
 
         var snapshot = engine.Snapshot;
@@ -369,6 +566,7 @@ internal sealed class SessionController : IDisposable
         {
             started = false;
             heldStart = null;
+            singleOutput = null;
             safety.Invalidate();
             if (snapshot.Error is not null)
             {
@@ -377,6 +575,34 @@ internal sealed class SessionController : IDisposable
                 Notice?.Invoke(snapshot.Error);
             }
             RefreshHook();
+        }
+        var endedMulti = multiStarted && !multi.Busy;
+        var board = multi.Snapshot;
+        if (endedMulti)
+        {
+            multiStarted = false;
+            multiKeys.Clear();
+            safety.Invalidate();
+            if (board.Error is not null)
+            {
+                armed = false;
+                autoSuspended = autoRequested;
+                Notice?.Invoke(board.Error);
+            }
+            RefreshHook();
+        }
+        if (lastMulti != board || endedMulti)
+        {
+            var changed = endedMulti || lastMulti.State != board.State;
+            lastMulti = board;
+            if (changed)
+                StateChanged?.Invoke();
+            if (visible)
+            {
+                MultiStatisticsChanged?.Invoke();
+                if (lastWasMulti)
+                    StatisticsChanged?.Invoke();
+            }
         }
         if (last != snapshot)
         {
@@ -394,7 +620,7 @@ internal sealed class SessionController : IDisposable
     {
         armed = false;
         autoSuspended = autoRequested;
-        if (started)
+        if (Busy)
             Stop(reason);
         if (reason == StopReason.Safety)
             Notice?.Invoke("Se desarmó la automatización por un cambio en el escritorio o en la supervisión.");
@@ -405,13 +631,13 @@ internal sealed class SessionController : IDisposable
 
     private void RefreshHook()
     {
-        if (!armed && !AutoListening && !started)
+        if (!armed && !AutoListening && !Busy)
             ReleaseEmergency();
-        if ((!active || blocked) && !armed && !AutoListening && !started && capture is null && swallowed is null)
+        if ((!active || blocked) && !armed && !AutoListening && !Busy && !Capturing && swallowed is null)
             input.Dispose();
         else if (active && !input.Listening && !input.Start())
             Notice?.Invoke("Windows no permitió activar los atajos físicos.");
-        timer.IsEnabled = started || capture is not null || swallowed is not null;
+        timer.IsEnabled = Busy || Capturing || swallowed is not null;
     }
 
     private void ReleaseEmergency() => Interlocked.Exchange(ref emergency, null)?.Dispose();
@@ -419,7 +645,7 @@ internal sealed class SessionController : IDisposable
     public Task CloseAsync()
     {
         Disarm();
-        return engine.Stop();
+        return Task.WhenAll(engine.Stop(), multi.Stop());
     }
 
     public void Dispose()

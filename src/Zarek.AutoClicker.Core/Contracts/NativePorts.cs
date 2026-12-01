@@ -6,6 +6,8 @@ public interface ISessionClock : IDisposable
 {
     long NowUs { get; }
     void WaitUntil(long deadlineUs, CancellationToken cancellationToken);
+    void WaitUntil(long deadlineUs, CancellationToken cancellationToken, WaitHandle wake) =>
+        WaitUntil(deadlineUs, cancellationToken);
 }
 
 public interface IInputOutput
