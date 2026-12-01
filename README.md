@@ -1,17 +1,17 @@
 # ZAREK AUTO CLICKER PRO
 
-Automatización local de teclado y ratón para Windows x64, desarrollada en C# y WPF. La v0.2.1 corrige el arranque de Multiacción con ratón, muestra la configuración de puntero en cada tarjeta y mejora el inicio mediante atajos.
+Automatización local de teclado y ratón para Windows x64, desarrollada en C# y WPF. La v0.2.2 mejora el manejo del cursor, el selector de coordenadas y la comprobación de atajos. Configuración incluye un diagnóstico técnico copiable.
 
-![Tarjetas de ratón y teclado con el tema ZAREK ELECTRIC 2.0](docs/capturas-v0.2.1/01-tarjetas-raton-y-teclado.png)
+![Posición fija y clic sin límite en Multiacción](docs/capturas-v0.2.2/02-posicion-fija-sin-limite.png)
 
 ## Ediciones portables
 
-Compila o empaqueta la rama de revisión para obtener la v0.2.1. Sigue disponible la [versión preliminar publicada v0.1.0](https://github.com/zarek-cod/zarek-auto-clicker-pro/releases/tag/v0.1.0).
+Compila o empaqueta la rama de revisión para obtener la v0.2.2. Sigue disponible la [versión preliminar publicada v0.1.0](https://github.com/zarek-cod/zarek-auto-clicker-pro/releases/tag/v0.1.0).
 
 | Edición | Requisitos | Carpeta generada |
 |---|---|---|
-| Autocontenida | Windows x64 y el runtime incluido .NET Desktop 10.0.15 | `artifacts/v0.2.1/portable-autocontenido/` |
-| Ligera | Windows x64 y .NET Desktop Runtime x64 10.0.15 o una revisión posterior de .NET 10 | `artifacts/v0.2.1/portable-ligero/` |
+| Autocontenida | Windows x64 y el runtime incluido .NET Desktop 10.0.15 | `artifacts/v0.2.2/portable-autocontenido/` |
+| Ligera | Windows x64 y .NET Desktop Runtime x64 10.0.15 o una revisión posterior de .NET 10 | `artifacts/v0.2.2/portable-ligero/` |
 
 Extrae el ZIP completo y abre `Zarek.AutoClicker.Desktop.exe`. Ambas ediciones usan las mismas preferencias locales y conservan las funciones. [Descargas oficiales de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)
 
@@ -21,7 +21,7 @@ Extrae el ZIP completo y abre `Zarek.AutoClicker.Desktop.exe`. Ambas ediciones u
 2. Ajusta el intervalo en horas, minutos, segundos, milisegundos y microsegundos. El mínimo es 5 ms para el intervalo y 1 ms para una pulsación. En **Tiempos avanzados** puedes indicar un retraso y un límite.
 3. Para usar los atajos en otra ventana, pulsa **Armar** o activa **Escuchar atajos mientras la aplicación esté abierta** en Configuración. F6 y F7 son las asignaciones iniciales.
 4. Detén la sesión con el botón, el atajo asignado o **Ctrl + Shift + F10**. La emergencia pausa la escucha en segundo plano hasta que la reactives.
-5. Si eliges **Posición fija**, usa la mira o escribe coordenadas físicas X/Y. El bloqueo requiere que Windows confirme la reserva de emergencia y que el supervisor independiente esté disponible.
+5. Si eliges **Posición fija**, usa la mira con un clic o Intro, o escribe coordenadas físicas X/Y. Puedes cambiar el atajo de la mira en Configuración. El bloqueo requiere que Windows confirme la reserva de emergencia y que el supervisor independiente esté disponible.
 
 En **Multiacción**, agrega una tarjeta por entrada. Si asignas un botón, la tarjeta muestra los modos simple y doble y las opciones de posición. La rueda ofrece las opciones de posición. Las opciones avanzadas conservan el retraso, el límite, la repetición y los atajos. **Iniciar todas** ejecuta las acciones habilitadas. Las de tipo **Mantener** se inician con su propio atajo. Puedes detener una tarjeta y dejar que las demás continúen.
 
@@ -47,4 +47,4 @@ dotnet test Zarek.AutoClicker.sln -c Release --no-build
 
 La verificación se realizó en Windows 11 x64. Windows 10 22H2 x64 es un objetivo pendiente de prueba. [Compatibilidad oficial de .NET en Windows](https://learn.microsoft.com/dotnet/core/install/windows)
 
-[Validación y capturas](docs/VALIDATION-0.2.1.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Diseño](docs/DESIGN-SYSTEM.md) · [Cambios](CHANGELOG.md)
+[Validación y capturas](docs/VALIDATION-0.2.2.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Diseño](docs/DESIGN-SYSTEM.md) · [Cambios](CHANGELOG.md)

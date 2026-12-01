@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.2.2 · Corrección de entradas y diagnóstico
+
+- Seguir el cursor, moverlo a un punto fijo y confinarlo usan operaciones separadas. La posición fija respeta la región permitida por Windows.
+- La mira conserva la selección al cambiar el foco y acepta el clic o un atajo configurable. Intro es el valor inicial y Esc cancela.
+- Las comprobaciones de atajos distinguen asignaciones internas de reservas de Windows, liberan los registros temporales y validan la entrada que cambió.
+- Las tarjetas muestran el límite de tiempo efectivo y permiten quitarlo. Se añadió un diagnóstico copiable y un registro local de errores de tamaño limitado.
+
 ## 0.2.1 · Correcciones de Multiacción
 
 - Las tarjetas de puntero esperan si el destino está sobre ZAREK. El botón Iniciar queda disponible antes de las opciones de posición. Las tarjetas de ratón en espera reciben el cursor por orden de llegada.

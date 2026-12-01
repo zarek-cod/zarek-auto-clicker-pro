@@ -1,0 +1,1333 @@
+{
+  "rows": [
+    {
+      "title": "Izquierdo 8 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "b17f2255-fbdd-4515-965b-98bb1b8e5c58",
+            "State": 2,
+            "TargetHz": 125,
+            "MeasuredHz": 71.88055770037865,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 33,
+            "MaxLatenessUs": 4437,
+            "Elapsed": "00:00:00.4456670",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 8000,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 64,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "Izquierdo 8 ms, pulsaci\u00F3n 2 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "c7112c46-6a71-483f-ab9a-ca3da555b786",
+            "State": 2,
+            "TargetHz": 125,
+            "MeasuredHz": 119.48997055150403,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 20,
+            "MaxLatenessUs": 498,
+            "Elapsed": "00:00:00.2678290",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 8000,
+            "HoldUs": 2000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 64,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "Izquierdo 10 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "2f4f4c3f-9528-42c8-9bb4-ec3f1769564f",
+            "State": 2,
+            "TargetHz": 100,
+            "MeasuredHz": 79.70688436073793,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 31,
+            "MaxLatenessUs": 462,
+            "Elapsed": "00:00:00.4014750",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 10000,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 64,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "Izquierdo 100 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "7c8fd04b-e1d5-4da5-842a-9246751e1b9c",
+            "State": 2,
+            "TargetHz": 10,
+            "MeasuredHz": 9.996561182953064,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 392,
+            "Elapsed": "00:00:00.5112460",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 100000,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 6
+    },
+    {
+      "title": "Izquierdo 500 ms, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 3,
+          "down": 3,
+          "up": 3,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "48d99601-6db3-462a-9065-f985abbaa327",
+            "State": 2,
+            "TargetHz": 2,
+            "MeasuredHz": 1.9991723426501429,
+            "Completed": 3,
+            "Pulses": 3,
+            "Skipped": 0,
+            "MaxLatenessUs": 441,
+            "Elapsed": "00:00:01.0135900",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 500000,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 6,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 3
+    },
+    {
+      "title": "Concurrente mixto",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Entrada 1",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "a13037c9-b41f-40c9-8702-33f1ff228ff2",
+            "State": 2,
+            "TargetHz": 11.764705882352942,
+            "MeasuredHz": 11.77373703122866,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 787,
+            "Elapsed": "00:00:00.4281790",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 85000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 2",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "d61e9c54-ccc6-4884-8342-9dcc102a04d0",
+            "State": 2,
+            "TargetHz": 11.11111111111111,
+            "MeasuredHz": 11.132510269740724,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 1374,
+            "Elapsed": "00:00:00.4526460",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 90000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 3",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "b7dbe61a-7683-4a18-89aa-d5691b01ea24",
+            "State": 2,
+            "TargetHz": 10.526315789473685,
+            "MeasuredHz": 10.57370826293006,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 0,
+            "MaxLatenessUs": 2230,
+            "Elapsed": "00:00:00.4763130",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 95000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 4",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "991d3f9c-838d-4af7-897e-409a3c4242d5",
+            "State": 2,
+            "TargetHz": 10,
+            "MeasuredHz": 10.0075857499985,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 2755,
+            "Elapsed": "00:00:00.5080420",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 100000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 5",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "742906d3-c229-4e68-b91f-963da06db4e1",
+            "State": 2,
+            "TargetHz": 9.523809523809524,
+            "MeasuredHz": 9.529527240153616,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 493,
+            "Elapsed": "00:00:00.5321050",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 105000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 6",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "64d49e79-1674-4090-8232-144c844c9f08",
+            "State": 2,
+            "TargetHz": 9.090909090909092,
+            "MeasuredHz": 9.091834804998328,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 733,
+            "Elapsed": "00:00:00.5568870",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 110000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 7",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "0e229788-2e8b-4881-8743-491c36581ab3",
+            "State": 2,
+            "TargetHz": 8.695652173913043,
+            "MeasuredHz": 8.695077542701526,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 588,
+            "Elapsed": "00:00:00.5823750",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 115000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 8",
+          "requested": 6,
+          "down": 6,
+          "up": 6,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "9232f24d-175e-43d0-8129-6048348196cc",
+            "State": 2,
+            "TargetHz": 8.333333333333334,
+            "MeasuredHz": 8.338044328378867,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 516,
+            "Elapsed": "00:00:00.6087130",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 120000,
+            "HoldUs": 3000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 12,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Entrada 9",
+          "requested": 6,
+          "down": 6,
+          "up": 0,
+          "wheel": true,
+          "locations": null,
+          "stats": {
+            "Id": "255901a6-debc-4a10-aecb-6bda538c1e6a",
+            "State": 2,
+            "TargetHz": 8,
+            "MeasuredHz": 8.00290665569735,
+            "Completed": 6,
+            "Pulses": 6,
+            "Skipped": 1,
+            "MaxLatenessUs": 580,
+            "Elapsed": "00:00:00.6247730",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 125000,
+            "HoldUs": 0,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 6,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 48
+    },
+    {
+      "title": "Confinamiento y emergencia",
+      "error": null,
+      "reason": "Emergency",
+      "results": [
+        {
+          "Name": "Izquierdo fijo",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "3c044d27-500e-46c4-b62b-589ad0f0a86a",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 139896,
+            "Elapsed": "00:00:00.0064330",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 700000,
+            "HoldUs": 500000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 2,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Tecla 1",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "b51bba0b-1887-475a-8da6-a33cdce71db3",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 144665,
+            "Elapsed": "00:00:00.0016640",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 700000,
+            "HoldUs": 500000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 2,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Tecla 6",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "27e4de74-d906-437c-b9e3-a29aef48b66d",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 145588,
+            "Elapsed": "00:00:00.0007410",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 700000,
+            "HoldUs": 500000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 2,
+            "Active": false
+          }
+        },
+        {
+          "Name": "Tecla B",
+          "requested": 12,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": null,
+          "stats": {
+            "Id": "0b50ac48-fdbe-40d6-9e06-97c655100e8f",
+            "State": 2,
+            "TargetHz": 1.4285714285714286,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 145966,
+            "Elapsed": "00:00:00.0003630",
+            "Remaining": 12,
+            "Reason": 2,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 700000,
+            "HoldUs": 500000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 2,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Seguir cursor",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 9,
+          "down": 9,
+          "up": 9,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            },
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "40801314-5408-4ceb-8756-9b7fb776d27c",
+            "State": 2,
+            "TargetHz": 10,
+            "MeasuredHz": 9.993591609380484,
+            "Completed": 9,
+            "Pulses": 9,
+            "Skipped": 0,
+            "MaxLatenessUs": 534,
+            "Elapsed": "00:00:00.8085150",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 100000,
+            "HoldUs": 5000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 18,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 9
+    },
+    {
+      "title": "Izquierdo 9 ms \u002B 1 \u00B5s, pulsaci\u00F3n 8 ms",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 32,
+          "up": 32,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 79.78956146627475,
+            "Completed": 32,
+            "Pulses": 32,
+            "Skipped": 31,
+            "MaxLatenessUs": 416,
+            "Elapsed": "00:00:00.4005840",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 64,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 32
+    },
+    {
+      "title": "L\u00EDmite 1 \u00B5s",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 1,
+          "up": 1,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 1,
+            "Skipped": 0,
+            "MaxLatenessUs": 15,
+            "Elapsed": "00:00:00.0043550",
+            "Remaining": null,
+            "Reason": 3,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 1,
+            "WindowsCode": null,
+            "EventsSent": 2,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 1
+    },
+    {
+      "title": "Sin l\u00EDmite y repeticiones ilimitadas",
+      "error": null,
+      "reason": "Requested",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 32,
+          "down": 12,
+          "up": 12,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 698,
+              "Y": 450
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 81.34115292950162,
+            "Completed": 11,
+            "Pulses": 12,
+            "Skipped": 11,
+            "MaxLatenessUs": 281,
+            "Elapsed": "00:00:00.1400730",
+            "Remaining": null,
+            "Reason": 1,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 24,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 12
+    },
+    {
+      "title": "Normal \u00B7 Seguir cursor con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 4,
+          "up": 4,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 75.59150351500492,
+            "Completed": 4,
+            "Pulses": 4,
+            "Skipped": 3,
+            "MaxLatenessUs": 288,
+            "Elapsed": "00:00:00.0517850",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 8,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Normal \u00B7 Punto permitido con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 4,
+          "up": 4,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 570,
+              "Y": 383
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 74.87832272557095,
+            "Completed": 4,
+            "Pulses": 4,
+            "Skipped": 3,
+            "MaxLatenessUs": 274,
+            "Elapsed": "00:00:00.0521450",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 8,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Normal \u00B7 Punto inaccesible con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 0,
+          "up": 0,
+          "wheel": false,
+          "locations": [],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 3,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 0,
+            "Skipped": 0,
+            "MaxLatenessUs": 0,
+            "Elapsed": "00:00:00",
+            "Remaining": 4,
+            "Reason": 5,
+            "Error": "El punto X 3446, Y 638 est\u00E1 fuera de la regi\u00F3n permitida por Windows (X 3401 a 3401, Y 638 a 638).",
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 0,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 0
+    },
+    {
+      "title": "Normal \u00B7 Bloqueo adicional rechazado",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 0,
+          "up": 0,
+          "wheel": false,
+          "locations": [],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 3,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 0,
+            "Skipped": 0,
+            "MaxLatenessUs": 0,
+            "Elapsed": "00:00:00",
+            "Remaining": 4,
+            "Reason": 5,
+            "Error": "El cursor ya tiene una restricci\u00F3n. Desactiva Bloquear cursor y elige un punto dentro de la regi\u00F3n permitida.",
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 0,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 0
+    },
+    {
+      "title": "Maximizada \u00B7 Seguir cursor con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 4,
+          "up": 4,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 1291,
+              "Y": 775
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 77.24592527744161,
+            "Completed": 4,
+            "Pulses": 4,
+            "Skipped": 3,
+            "MaxLatenessUs": 289,
+            "Elapsed": "00:00:00.0509660",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 8,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Maximizada \u00B7 Punto permitido con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 4,
+          "up": 4,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 1291,
+              "Y": 775
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 83.56080441201047,
+            "Completed": 4,
+            "Pulses": 4,
+            "Skipped": 3,
+            "MaxLatenessUs": 316,
+            "Elapsed": "00:00:00.0478650",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 8,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Maximizada \u00B7 Punto inaccesible con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 0,
+          "up": 0,
+          "wheel": false,
+          "locations": [],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 3,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 0,
+            "Skipped": 0,
+            "MaxLatenessUs": 0,
+            "Elapsed": "00:00:00",
+            "Remaining": 4,
+            "Reason": 5,
+            "Error": "El punto X 3256, Y 510 est\u00E1 fuera de la regi\u00F3n permitida por Windows (X 3211 a 3211, Y 510 a 510).",
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 0,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 0
+    },
+    {
+      "title": "Maximizada \u00B7 Bloqueo adicional rechazado",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 0,
+          "up": 0,
+          "wheel": false,
+          "locations": [],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 3,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 0,
+            "Skipped": 0,
+            "MaxLatenessUs": 0,
+            "Elapsed": "00:00:00",
+            "Remaining": 4,
+            "Reason": 5,
+            "Error": "El cursor ya tiene una restricci\u00F3n. Desactiva Bloquear cursor y elige un punto dentro de la regi\u00F3n permitida.",
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 0,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 0
+    },
+    {
+      "title": "Pantalla completa sin bordes \u00B7 Seguir cursor con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 4,
+          "up": 4,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 960,
+              "Y": 540
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 79.25814377427281,
+            "Completed": 4,
+            "Pulses": 4,
+            "Skipped": 3,
+            "MaxLatenessUs": 433,
+            "Elapsed": "00:00:00.0493710",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 8,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Pantalla completa sin bordes \u00B7 Punto permitido con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 4,
+          "up": 4,
+          "wheel": false,
+          "locations": [
+            {
+              "X": 960,
+              "Y": 540
+            }
+          ],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 2,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 79.17447414953419,
+            "Completed": 4,
+            "Pulses": 4,
+            "Skipped": 3,
+            "MaxLatenessUs": 335,
+            "Elapsed": "00:00:00.0494470",
+            "Remaining": 0,
+            "Reason": 4,
+            "Error": null,
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 8,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 4
+    },
+    {
+      "title": "Pantalla completa sin bordes \u00B7 Punto inaccesible con restricci\u00F3n",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 0,
+          "up": 0,
+          "wheel": false,
+          "locations": [],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 3,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 0,
+            "Skipped": 0,
+            "MaxLatenessUs": 0,
+            "Elapsed": "00:00:00",
+            "Remaining": 4,
+            "Reason": 5,
+            "Error": "El punto X 990, Y 540 est\u00E1 fuera de la regi\u00F3n permitida por Windows (X 960 a 960, Y 540 a 540).",
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 0,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 0
+    },
+    {
+      "title": "Pantalla completa sin bordes \u00B7 Bloqueo adicional rechazado",
+      "error": null,
+      "reason": "Completed",
+      "results": [
+        {
+          "Name": "Izquierdo",
+          "requested": 4,
+          "down": 0,
+          "up": 0,
+          "wheel": false,
+          "locations": [],
+          "stats": {
+            "Id": "a9331ab8-5eef-4722-8569-da980f6fbddc",
+            "State": 3,
+            "TargetHz": 111.09876680368848,
+            "MeasuredHz": 0,
+            "Completed": 0,
+            "Pulses": 0,
+            "Skipped": 0,
+            "MaxLatenessUs": 0,
+            "Elapsed": "00:00:00",
+            "Remaining": 4,
+            "Reason": 5,
+            "Error": "El cursor ya tiene una restricci\u00F3n. Desactiva Bloquear cursor y elige un punto dentro de la regi\u00F3n permitida.",
+            "WaitingFor": null,
+            "IntervalUs": 9001,
+            "HoldUs": 8000,
+            "LimitUs": 0,
+            "WindowsCode": null,
+            "EventsSent": 0,
+            "Active": false
+          }
+        }
+      ],
+      "releases": 0
+    },
+    {
+      "title": "Arranque en fr\u00EDo minimizado, atajo modelado",
+      "listening": "En segundo plano",
+      "received": 4
+    },
+    {
+      "title": "Bot\u00F3n Iniciar con puntero sobre ZAREK",
+      "beforeMove": 0,
+      "afterMove": 12,
+      "blocked": 0,
+      "cardState": "Esperando"
+    },
+    {
+      "title": "F8 con un campo editable enfocado, evento modelado",
+      "focused": true,
+      "rejectedInjected": true,
+      "received": 4,
+      "notice": null
+    },
+    {
+      "title": "Inicio y detenci\u00F3n con ZAREK minimizado, eventos modelados",
+      "listening": "En segundo plano",
+      "individualReceived": 2,
+      "individualStopped": true,
+      "globalReceived": 2,
+      "globalStopped": true
+    },
+    {
+      "title": "Selector real, lectura Win32 de la posici\u00F3n con atajo modelado",
+      "lostFocus": true,
+      "actual": {
+        "X": 2606,
+        "Y": 470
+      },
+      "saved": {
+        "X": 2606,
+        "Y": 470
+      }
+    },
+    {
+      "title": "Selector cancelado por Esc modelado",
+      "unchanged": true
+    },
+    {
+      "title": "Conflicto nativo de atajo y liberaci\u00F3n de comprobaciones",
+      "windowsCode": 1409,
+      "reusable": true,
+      "notice": "Windows tiene reservado Ctrl \u002B Alt \u002B F17 (c\u00F3digo 1409). Elige otro atajo."
+    }
+  ],
+  "failure": null
+}
