@@ -71,9 +71,10 @@ public static class AutomationRules
         var doubleClick = options.Output.Kind == InputKind.Mouse && options.DoubleClick;
         if (doubleClick && options.HoldUs + DoubleGapUs >= doubleClickWindowUs)
             return "Reduce la duración para respetar el tiempo de doble clic de Windows.";
-        if (!options.Output.IsDiscrete &&
-            options.IntervalUs < (doubleClick ? 2 * options.HoldUs + DoubleGapUs : options.HoldUs))
-            return "El intervalo debe permitir que termine la acción completa.";
+        if (doubleClick && options.IntervalUs < 2 * options.HoldUs + DoubleGapUs)
+            return "El intervalo debe cubrir dos pulsaciones y la pausa de 25 ms del clic doble.";
+        if (!options.Output.IsDiscrete && options.IntervalUs < options.HoldUs)
+            return "La duración de pulsación supera el intervalo configurado.";
         return null;
     }
 

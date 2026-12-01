@@ -12,6 +12,12 @@ public sealed class WindowsCursor : ICursorControl
 
     public bool Contains(ScreenPoint point) => Native.MonitorFromPoint(new(point.X, point.Y), 0) != 0;
 
+    public static bool IsOverWindow(nint window, ScreenPoint point)
+    {
+        var hit = Native.WindowFromPoint(new(point.X, point.Y));
+        return hit == window || hit != 0 && Native.GetAncestor(hit, 3) == window;
+    }
+
     public void Move(ScreenPoint point)
     {
         if (!Native.SetCursorPos(point.X, point.Y) || Position != point)

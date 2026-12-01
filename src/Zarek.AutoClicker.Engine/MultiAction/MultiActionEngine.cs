@@ -7,7 +7,8 @@ using Zarek.AutoClicker.Core.Validation.MultiAction;
 
 namespace Zarek.AutoClicker.Engine.MultiAction;
 
-public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput output, ICursorControl cursor)
+public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput output, ICursorControl cursor,
+    Func<ScreenPoint, bool>? pointerAvailable = null)
 {
     private readonly object gate = new();
     private Run? current;
@@ -138,7 +139,7 @@ public sealed class MultiActionEngine(Func<ISessionClock> clock, IInputOutput ou
         try
         {
             timer = clock();
-            schedule = new(timer, output, cursor, run.Safety, run.Cancellation.Token, run.PhysicalOwners,
+            schedule = new(timer, output, cursor, run.Safety, run.Cancellation.Token, run.PhysicalOwners, pointerAvailable,
                 id =>
                 {
                     lock (gate)
