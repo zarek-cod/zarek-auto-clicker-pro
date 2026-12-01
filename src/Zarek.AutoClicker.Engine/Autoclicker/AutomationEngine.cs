@@ -151,10 +151,11 @@ public sealed class AutomationEngine(
                 if (options.Output.IsDiscrete)
                 {
                     output.Scroll((WheelDirection)options.Output.Code);
-                    Mark(pulse: true);
+                    Mark(pulse: true, sent: true);
                     return true;
                 }
                 output.Press(options.Output);
+                Mark(sent: true);
                 bool complete;
                 try
                 {
@@ -167,7 +168,7 @@ public sealed class AutomationEngine(
                     if (Volatile.Read(ref physicalOwner) == 0)
                     {
                         output.Release(options.Output);
-                        Mark(pulse: true);
+                        Mark(pulse: true, sent: true);
                     }
                 }
                 return complete;
@@ -214,7 +215,7 @@ public sealed class AutomationEngine(
         } while (true);
     }
 
-    private void Mark(EngineState? state = null, long? actions = null, bool pulse = false, double? hz = null)
+    private void Mark(EngineState? state = null, long? actions = null, bool pulse = false, double? hz = null, bool sent = false)
     {
         lock (gate)
         {
@@ -223,6 +224,7 @@ public sealed class AutomationEngine(
                 State = snapshot.State == EngineState.Stopping ? EngineState.Stopping : state ?? snapshot.State,
                 Actions = actions ?? snapshot.Actions,
                 Pulses = snapshot.Pulses + (pulse ? 1 : 0),
+                EventsSent = snapshot.EventsSent + (sent ? 1 : 0),
                 MeasuredHz = hz ?? snapshot.MeasuredHz
             };
         }

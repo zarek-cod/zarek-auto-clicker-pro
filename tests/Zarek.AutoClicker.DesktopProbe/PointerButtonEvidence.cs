@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -32,7 +33,7 @@ internal static class PointerButtonEvidence
     private static readonly InputBinding GlobalStop = InputBinding.Key(0x74);
 
     public static async Task Run(Window receiver, List<object> rows, Func<int> received, Action reset,
-        Func<int, bool, int>? hardware = null)
+        Func<int, bool, int>? hardware = null, bool critical = false)
     {
         var app = Application.Current;
         app.Resources.MergedDictionaries.Add(new ResourceDictionary
@@ -43,7 +44,8 @@ internal static class PointerButtonEvidence
         var temporary = Directory.CreateTempSubdirectory("Zarek-boton-");
         var store = new PreferencesStore(temporary.FullName);
         var defaults = Product.Current.CreateDefaults();
-        store.Save(defaults with { Automation = defaults.Automation with { Stop = InputBinding.Key(0x73) } });
+        store.Save(defaults with { Automation = defaults.Automation with { Stop = InputBinding.Key(0x73) },
+            ListenWhileOpen = critical, PositionShortcut = InputBinding.Key(0x72) });
         var area = SystemParameters.WorkArea;
         receiver.Left = area.Right - receiver.ActualWidth;
         receiver.Top = area.Top + 28;
@@ -73,6 +75,24 @@ internal static class PointerButtonEvidence
             }
             var mouse = new MultiActionDefinition(Guid.NewGuid(), "Izquierdo local", Output: InputBinding.Mouse(MouseButton.Left),
                 IntervalUs: 8_000, HoldUs: 8_000, Repeat: RepeatMode.Count, Count: 12, Start: IndividualStart, Stop: IndividualStop);
+            if (critical)
+            {
+                var fixedMouse = mouse with { Position = PositionMode.Fixed, Point = target, Count = 4 };
+                model.MultiAction.Load(new([fixedMouse], GlobalStart, GlobalStop));
+                shell.WindowState = WindowState.Minimized;
+                receiver.Activate();
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                reset();
+                Route(shell, GlobalStart);
+                await AwaitState(() => received() >= 4, 1400);
+                await Task.Delay(320);
+                rows.Add(new { title = "Arranque en frío minimizado, atajo modelado", listening = model.ListeningLabel,
+                    received = received() });
+                if (received() != 4)
+                    throw new InvalidOperationException("El inicio desde preferencias persistidas no recibió los cuatro clics.");
+                shell.Show();
+                shell.WindowState = WindowState.Normal;
+            }
             model.MultiAction.Load(new([mouse], GlobalStart, GlobalStop));
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             var button = Descendants<Button>(shell).First(x => x.DataContext is ActionCardViewModel card && ReferenceEquals(x.Command, card.Start));
@@ -139,6 +159,11 @@ internal static class PointerButtonEvidence
             await Task.Delay(225);
             rows.Add(new { title = "Inicio y detención con ZAREK minimizado, eventos modelados", listening,
                 individualReceived, individualStopped, globalReceived, globalStopped = globalReceived > 0 && globalReceived == received() });
+            if (critical)
+            {
+                await VerifyPositionPicker(shell, model, store, receiver, cursor, target, rows);
+                VerifyHotkeyReservation(model, rows);
+            }
         }
         finally
         {
@@ -147,6 +172,85 @@ internal static class PointerButtonEvidence
             store.Delete();
         }
     }
+
+    private static async Task VerifyPositionPicker(ShellWindow shell, ShellViewModel model, PreferencesStore store,
+        Window receiver, WindowsCursor cursor, ScreenPoint point, List<object> rows)
+    {
+        shell.Show();
+        shell.WindowState = WindowState.Normal;
+        shell.Activate();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var input = InputBinding.Mouse(MouseButton.Left);
+        var action = new MultiActionDefinition(Guid.NewGuid(), "Posición de prueba", Output: input,
+            Position: PositionMode.Fixed, Point: new(50, 50));
+        model.MultiAction.Load(new([action]));
+        var card = model.MultiAction.Cards[0];
+        var activeBeforePicker = shell.IsActive;
+        var canPick = card.Pick.CanExecute(null);
+        card.Pick.Execute(null);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        if (!model.SelectingPosition || !shell.IsActive)
+            throw new InvalidOperationException($"El selector no se abrió sin activar sus superposiciones. Antes: foco {activeBeforePicker}, botón {canPick}. Después: foco {shell.IsActive}, selector {model.SelectingPosition}, aviso {model.Notifications.Message ?? "—"}.");
+        cursor.Move(point);
+        var actual = cursor.Position;
+        receiver.Activate();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var lostFocus = !shell.IsActive;
+        if (!lostFocus || !model.SelectingPosition)
+            throw new InvalidOperationException("La selección no sobrevivió al cambio real de foco de la ventana principal.");
+
+        var pickShortcut = InputBinding.Key(0x72);
+        Route(shell, pickShortcut, injected: true);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        if (!model.SelectingPosition)
+            throw new InvalidOperationException("El selector aceptó un atajo marcado como inyectado.");
+        Route(shell, pickShortcut);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        model.Flush();
+        var saved = store.Load().Value.MultiAction?.Actions.Single().Point;
+        if (model.SelectingPosition || card.X != actual.X.ToString() || card.Y != actual.Y.ToString() || saved != actual)
+            throw new InvalidOperationException("La coordenada física no se reflejó y guardó en la tarjeta.");
+        rows.Add(new { title = "Selector real, lectura Win32 de la posición con atajo modelado", lostFocus, actual, saved });
+
+        shell.Activate();
+        card.Pick.Execute(null);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Route(shell, InputBinding.Key(0x1B));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        if (model.SelectingPosition || card.Stored.Point != actual)
+            throw new InvalidOperationException("Esc no canceló el selector conservando las coordenadas.");
+        rows.Add(new { title = "Selector cancelado por Esc modelado", unchanged = true });
+    }
+
+    private static void VerifyHotkeyReservation(ShellViewModel model, List<object> rows)
+    {
+        const int id = 0x502;
+        var key = InputBinding.Key(0x80, modifiers: Modifiers.Control | Modifiers.Alt);
+        using var other = new HwndSource(new HwndSourceParameters("ZAREK · Reserva de prueba"));
+        if (!RegisterHotKey(other.Handle, id, (uint)key.Modifiers | 0x4000, (uint)key.Code))
+            throw new InvalidOperationException("La sonda no pudo reservar su combinación de prueba.");
+        string? notice;
+        try
+        {
+            model.MultiAction.StartShortcut.ApplyCaptured(key);
+            notice = model.Notifications.Message;
+            if (notice?.Contains("1409", StringComparison.Ordinal) != true)
+                throw new InvalidOperationException("No se distinguió la reserva nativa de un conflicto de configuración.");
+        }
+        finally { UnregisterHotKey(other.Handle, id); }
+        model.MultiAction.StartShortcut.ApplyCaptured(key);
+        if (model.MultiAction.StartShortcut.Label != HotkeyRegistration.Describe(key))
+            throw new InvalidOperationException("La comprobación dejó una reserva obsoleta después de liberar el atajo.");
+        using var again = new HotkeyRegistration(other.Handle);
+        if (again.Probe(key) is not null || again.Probe(key) is not null)
+            throw new InvalidOperationException("Una comprobación temporal conservó la reserva.");
+        rows.Add(new { title = "Conflicto nativo de atajo y liberación de comprobaciones", windowsCode = 1409, reusable = true, notice });
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(nint window, int id);
 
     private static async Task TestHardware(ShellWindow shell, ShellViewModel model, Window receiver, ScreenPoint target,
         List<object> rows, Action reset, Func<int, bool, int> received)

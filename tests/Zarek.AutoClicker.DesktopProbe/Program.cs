@@ -40,6 +40,10 @@ internal static class Program
             return MultiActionEvidence.Native(args[1]);
         if (args.Length == 2 && args[0] == "--multi-pointer")
             return PointerEvidence.Run(args[1]);
+        if (args.Length == 2 && args[0] == "--critical-native")
+            return PointerEvidence.Run(args[1], critical: true);
+        if (args.Length == 2 && args[0] == "--critical-visual")
+            return VisualEvidence.Run(args[1], critical: true);
         if (args.Length == 2 && args[0] == "--multi-hardware")
             return PointerEvidence.Run(args[1], hardware: true);
         if (args.Length == 2 && args[0] == "--multi-fix-visual")

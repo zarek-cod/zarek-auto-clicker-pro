@@ -205,6 +205,7 @@ public sealed class MultiActionEngineTests
         Assert.AreEqual(StopReason.Limit, limited.Reason);
         Assert.AreEqual(1L, limited.LimitUs);
         Assert.AreEqual(1L, limited.Pulses);
+        Assert.AreEqual(2L, limited.EventsSent);
         Assert.AreEqual(0L, limited.Completed);
         CollectionAssert.AreEqual(new[] { "+", "-" }, device.Entries.Select(item => item.Event).ToArray());
 

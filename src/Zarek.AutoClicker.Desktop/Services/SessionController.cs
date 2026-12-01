@@ -86,6 +86,7 @@ internal sealed class SessionController : IDisposable
     public Func<AutomationOptions>? SingleConfiguration { get; set; }
     public Func<Guid, string?>? ReadMultiError { get; set; }
     public Func<PhysicalEvent, string?>? ShortcutStartBlock { get; set; }
+    public InputBinding PositionShortcut { get; set; } = InputBinding.Key(0x0D);
     private MultiActionProfile profile = MultiActionProfile.Empty;
     public MultiActionSnapshot MultiSnapshot => multi.Snapshot;
     public EngineSnapshot Snapshot
@@ -98,7 +99,8 @@ internal sealed class SessionController : IDisposable
             var running = stats.Actions.Where(action => action.Active).ToArray();
             return new(stats.State, stats.Actions.Sum(action => action.Completed), stats.Actions.Sum(action => action.Pulses),
                 (running.Length > 0 ? running : stats.Actions).Sum(action => action.MeasuredHz),
-                stats.Elapsed, stats.Reason, stats.Error, running.Sum(action => action.TargetHz));
+                stats.Elapsed, stats.Reason, stats.Error, running.Sum(action => action.TargetHz),
+                EventsSent: stats.Actions.Sum(action => action.EventsSent));
         }
     }
     public bool Armed => armed;
@@ -114,9 +116,23 @@ internal sealed class SessionController : IDisposable
     public bool Picking => Capturing && selectionMode == SelectionMode.Point;
     public CaptureTarget? Capture => capture;
     public bool Contains(ScreenPoint point) => cursor.Contains(point);
+    public string PickerInstructions(string instruction)
+    {
+        var hint = $"{instruction} También puedes usar {HotkeyRegistration.Describe(PositionShortcut)}.";
+        try
+        {
+            var region = cursor.Region;
+            return region.Restricted
+                ? $"{hint} Windows limita el cursor a X {region.Left}–{region.Right - 1}, Y {region.Top}–{region.Bottom - 1}."
+                : hint;
+        }
+        catch (InvalidOperationException) { return hint; }
+    }
     public void SetVisible(bool value)
     {
         visible = value;
+        if (!value)
+            CancelCapture();
         if (value)
         {
             StatisticsChanged?.Invoke();
@@ -127,16 +143,34 @@ internal sealed class SessionController : IDisposable
     public void SetActive(bool value)
     {
         active = value;
-        if (!value)
+        if (!value && !Picking)
             CancelCapture();
         RefreshHook();
         StateChanged?.Invoke();
     }
 
-    public string? CheckShortcuts(AutomationOptions options, bool checkEmergency = true) =>
-        AutomationRules.ValidateBindings(options) ?? hotkeys.Probe(options.Start) ?? hotkeys.Probe(options.Stop) ??
-        MultiActionRules.Validate(profile, options, HotkeyRegistration.DoubleClickWindowUs) ??
-        (checkEmergency && emergency?.Available != true ? hotkeys.Probe(InputBinding.Emergency) : null);
+    public string? ValidateSingleBindings(AutomationOptions options) => AutomationRules.ValidateBindings(options) ??
+        MultiActionRules.Validate(profile, options, HotkeyRegistration.DoubleClickWindowUs);
+
+    private int? lastWindowsCode;
+    public int? LastWindowsCode => lastWindowsCode;
+    public bool EmergencyReady => emergency?.Available == true;
+    public MultiActionProfile MultiConfiguration => profile;
+    public string? InspectShortcut(InputBinding binding) => hotkeys.Inspect(binding).Error;
+    public string? ProbeShortcut(InputBinding binding)
+    {
+        var result = hotkeys.Inspect(binding);
+        if (result.WindowsCode is { } code)
+        {
+            lastWindowsCode = code;
+            TechnicalError?.Invoke("Comprobación de atajo", code);
+        }
+        return result.Error;
+    }
+
+    public CursorRegion ReadCursorRegion() => cursor.Region;
+    public ScreenPoint ReadCursorPosition() => cursor.Position;
+    public event Action<string, int?>? TechnicalError;
 
     public string? CheckMulti(MultiActionProfile value, bool native)
     {
@@ -144,7 +178,7 @@ internal sealed class SessionController : IDisposable
         if (error is not null || !native)
             return error;
         foreach (var binding in MultiActionRules.Shortcuts(value))
-            if (hotkeys.Probe(binding) is { } conflict)
+            if (ProbeShortcut(binding) is { } conflict)
                 return conflict;
         return null;
     }
@@ -166,6 +200,11 @@ internal sealed class SessionController : IDisposable
         ReleaseEmergency();
         var registration = EmergencyMonitor.Open(SignalEmergency);
         Volatile.Write(ref emergency, registration.Monitor);
+        if (registration.Error is not null)
+        {
+            if (registration.WindowsCode is { } code) lastWindowsCode = code;
+            TechnicalError?.Invoke("Reserva de emergencia", registration.WindowsCode);
+        }
         return registration.Error;
     }
 
@@ -214,7 +253,9 @@ internal sealed class SessionController : IDisposable
         else
             armed = true;
         // Un atajo ocupado no impide escuchar los de las demás acciones. Se vuelve a comprobar al usarlo.
-        var conflict = SingleConfiguration?.Invoke() is { } options ? CheckShortcuts(options, checkEmergency: false) : null;
+        var conflict = SingleConfiguration?.Invoke() is { } options
+            ? ValidateSingleBindings(options) ?? ProbeShortcut(options.Start) ?? ProbeShortcut(options.Stop)
+            : null;
         Notice?.Invoke(conflict ?? CheckMulti(profile, native: true));
     }
 
@@ -294,7 +335,7 @@ internal sealed class SessionController : IDisposable
             ReportMultiStart([id], $"{name}. {draftError}");
             return false;
         }
-        if (shortcut is { } binding && hotkeys.Probe(binding) is { } unavailable)
+        if (shortcut is { } binding && ProbeShortcut(binding) is { } unavailable)
         {
             ReportMultiStart(ids, unavailable, shortcut: true);
             return false;
@@ -372,6 +413,11 @@ internal sealed class SessionController : IDisposable
     {
         if (!active || started || disposed || Armed && !multiStarted)
             return;
+        if (mode == SelectionMode.Point && Busy)
+        {
+            Notice?.Invoke("Detén la sesión antes de elegir una posición en pantalla.");
+            return;
+        }
         if (!input.Start())
         {
             feedback(CaptureFeedback.Conflict);
@@ -384,7 +430,10 @@ internal sealed class SessionController : IDisposable
         selectionMode = mode;
         captureResult = result;
         captureFeedback = feedback;
-        selection = new(mode, TimeProvider.System);
+        selection = mode == SelectionMode.Point
+            ? new(mode, TimeProvider.System, PositionShortcut, () => cursor.Position,
+                point => cursor.Contains(point) && cursor.Region.Contains(point))
+            : new(mode, TimeProvider.System);
         feedback(CaptureFeedback.Listening);
         Notice?.Invoke(null);
         RefreshHook();
@@ -414,7 +463,8 @@ internal sealed class SessionController : IDisposable
 
         if (value.Down && !value.Repeated)
         {
-            if (multiStarted && multi.PhysicalDown(value.Control))
+            if (multiStarted && multi.PhysicalDown(value.Control,
+                value.Control.IsPointer && WindowsCursor.IsOverWindow(source.Handle, value.Point)))
                 return false;
             if (started && singleOutput is { } output && output.SameControl(value.Control))
             {
@@ -491,7 +541,7 @@ internal sealed class SessionController : IDisposable
             Notice?.Invoke("Detén la sesión actual antes de iniciar el Autoclicker.");
             return;
         }
-        if ((ShortcutStartBlock?.Invoke(value) ?? hotkeys.Probe(bindings.Start)) is { } blockedBy)
+        if ((ShortcutStartBlock?.Invoke(value) ?? ProbeShortcut(bindings.Start)) is { } blockedBy)
         {
             Notice?.Invoke(blockedBy);
             return;
@@ -547,8 +597,13 @@ internal sealed class SessionController : IDisposable
             Swallow(value.Control);
         Post(() =>
         {
-            if (!ReferenceEquals(selection, current) || !active)
+            if (!ReferenceEquals(selection, current) || blocked || !visible || (!active && !Picking))
                 return;
+            if (result.Status == SelectionStatus.Unreachable)
+            {
+                Notice?.Invoke("El punto no pertenece a un monitor activo o queda fuera de la región permitida del cursor.");
+                return;
+            }
             var accept = captureResult;
             var cancelled = result.Status == SelectionStatus.Cancelled;
             CancelCapture(cancelled ? "Captura cancelada." : null,
@@ -647,6 +702,14 @@ internal sealed class SessionController : IDisposable
         }
         if (lastMulti != board || endedMulti)
         {
+            foreach (var failed in board.Actions.Where(action => action.Error is not null))
+            {
+                if (lastMulti.Actions.Any(old => old.Id == failed.Id && old.Error == failed.Error))
+                    continue;
+                if (failed.WindowsCode is { } code) lastWindowsCode = code;
+                TechnicalError?.Invoke(failed.Reason == StopReason.PhysicalConflict
+                    ? "Multiacción · Conflicto físico" : "Multiacción · Error de ejecución", failed.WindowsCode);
+            }
             var changed = endedMulti || lastMulti.State != board.State;
             lastMulti = board;
             if (changed)
@@ -660,6 +723,11 @@ internal sealed class SessionController : IDisposable
         }
         if (last != snapshot)
         {
+            if (snapshot.Error is not null && snapshot.Error != last.Error)
+            {
+                if (snapshot.WindowsCode is { } code) lastWindowsCode = code;
+                TechnicalError?.Invoke("Autoclicker · Error de ejecución", snapshot.WindowsCode);
+            }
             var stateChanged = ended || last.State != snapshot.State;
             last = snapshot;
             if (stateChanged)

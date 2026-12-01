@@ -65,4 +65,4 @@ public enum StopReason { None, Requested, Emergency, Limit, Completed, Safety, P
 
 public sealed record EngineSnapshot(EngineState State, long Actions = 0, long Pulses = 0,
     double MeasuredHz = 0, TimeSpan Elapsed = default, StopReason Reason = StopReason.None, string? Error = null,
-    double TargetHz = 0, int? WindowsCode = null);
+    double TargetHz = 0, int? WindowsCode = null, long EventsSent = 0);

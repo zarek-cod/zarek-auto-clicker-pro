@@ -75,7 +75,7 @@ public sealed class AutoclickerViewModel : Observable
     public bool Single { get => !options.DoubleClick; set { if (value) Apply(options with { DoubleClick = false }); } }
     public bool Double { get => options.DoubleClick; set { if (value) Apply(options with { DoubleClick = true }); } }
     public bool Lock { get => options.LockCursor; set => Apply(options with { LockCursor = value }); }
-    public bool Follow { get => !Fixed; set { if (value) Apply(options with { Position = PositionMode.Current }); } }
+    public bool Follow { get => !Fixed; set { if (value) Apply(options with { Position = PositionMode.Current, LockCursor = false }); } }
     public bool Fixed { get => options.Position == PositionMode.Fixed; set { if (value) Apply(options with { Position = PositionMode.Fixed }); } }
     public bool Continuous { get => options.Repeat == RepeatMode.Continuous; set { if (value) Repeat(RepeatMode.Continuous); } }
     public bool Limited { get => options.Repeat == RepeatMode.Count; set { if (value) Repeat(RepeatMode.Count); } }
@@ -181,7 +181,8 @@ public sealed class AutoclickerViewModel : Observable
             CaptureTarget.Stop => options with { Stop = value },
             _ => options
         };
-        var conflict = session.CheckShortcuts(candidate);
+        var conflict = session.ValidateSingleBindings(candidate) ??
+            (target is CaptureTarget.Start or CaptureTarget.Stop ? session.ProbeShortcut(value) : null);
         if (conflict is not null)
         {
             Feedback(target, CaptureFeedback.Conflict);

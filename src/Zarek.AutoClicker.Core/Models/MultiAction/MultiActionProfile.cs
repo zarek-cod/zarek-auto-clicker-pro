@@ -24,7 +24,7 @@ public enum ActionPhase { Waiting, Running, Stopped, Faulted }
 public sealed record ActionMetrics(Guid Id, ActionPhase State, double TargetHz, double MeasuredHz,
     long Completed, long Pulses, long Skipped, long MaxLatenessUs, TimeSpan Elapsed, long? Remaining,
     StopReason Reason = StopReason.None, string? Error = null, string? WaitingFor = null,
-    long IntervalUs = 0, long HoldUs = 0, long LimitUs = 0, int? WindowsCode = null)
+    long IntervalUs = 0, long HoldUs = 0, long LimitUs = 0, int? WindowsCode = null, long EventsSent = 0)
 {
     public bool Active => State is ActionPhase.Waiting or ActionPhase.Running;
 }

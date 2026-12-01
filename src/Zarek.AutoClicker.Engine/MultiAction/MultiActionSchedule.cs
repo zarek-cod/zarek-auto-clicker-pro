@@ -137,6 +137,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
             {
                 output.Scroll((WheelDirection)input.Code);
                 action.Pulses++;
+                action.EventsSent++;
                 Complete(action);
             }
             else
@@ -151,6 +152,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
                 action.Held = true;
                 action.Second = second;
                 action.Pulses++;
+                action.EventsSent++;
                 Enqueue(action, Step.Release, ReadTime() + action.Options.HoldUs);
             }
         }
@@ -246,7 +248,10 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
             return;
         }
         if (!physicalOwners.ContainsKey(action.Id))
+        {
             output.Release(action.Options.Output);
+            action.EventsSent++;
+        }
         action.Held = false;
         acquired.TryRemove(action.Id, out _);
     }
@@ -344,6 +349,7 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
         public long? StartedAt, FirstBegin, FinishedAt;
         public long EndAt = long.MaxValue;
         public long NominalBegin, LastBegin, Pulses, Completed, Skipped, MaxLatenessUs;
+        public long EventsSent;
         public double MeasuredHz;
         public StopReason Reason;
         public string? Error;
@@ -354,6 +360,6 @@ internal sealed class MultiActionSchedule(ISessionClock clock, IInputOutput outp
             Completed, Pulses, Skipped, MaxLatenessUs,
             StartedAt is { } start ? TimeSpan.FromMicroseconds(Math.Max(0, (FinishedAt ?? now) - start)) : TimeSpan.Zero,
             Options.Repeat == RepeatMode.Count ? Math.Max(0, Options.Count - Completed) : null, Reason, Error, WaitingFor,
-            Options.IntervalUs, Options.Output.IsDiscrete ? 0 : Options.HoldUs, Options.LimitUs, WindowsCode);
+            Options.IntervalUs, Options.Output.IsDiscrete ? 0 : Options.HoldUs, Options.LimitUs, WindowsCode, EventsSent);
     }
 }

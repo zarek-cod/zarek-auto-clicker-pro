@@ -127,11 +127,11 @@ public partial class ShellWindow : Window
             session.Busy, session.Busy ? viewModel.State : viewModel.ListeningLabel);
         if (viewModel.SelectingPosition)
         {
-            try { overlay.Show((string)FindResource("TextPickHint")); }
-            catch (InvalidOperationException)
+            try { overlay.Show(session.PickerInstructions((string)FindResource("TextPickHint"))); }
+            catch (InvalidOperationException error)
             {
                 overlay.Close();
-                session.CancelCapture("No se pudo mostrar el selector de posición.");
+                session.CancelCapture(error.Message);
             }
         }
         else

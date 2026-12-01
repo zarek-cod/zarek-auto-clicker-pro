@@ -19,7 +19,7 @@ namespace Zarek.AutoClicker.DesktopProbe;
 
 internal static class VisualEvidence
 {
-    public static int Run(string output, bool multi = false, bool fix = false)
+    public static int Run(string output, bool multi = false, bool fix = false, bool critical = false)
     {
         Directory.CreateDirectory(output);
         var temporary = Directory.CreateTempSubdirectory("Zarek-validacion-");
@@ -47,6 +47,11 @@ internal static class VisualEvidence
                 await Layout();
                 var model = (ShellViewModel)shell.DataContext;
                 model.Animations = false;
+                if (critical)
+                {
+                    await Critical(model);
+                    return;
+                }
                 if (fix)
                 {
                     await MultiFix(model);
@@ -257,6 +262,34 @@ internal static class VisualEvidence
                 throw new InvalidOperationException("La transición de rueda a teclado no normalizó la configuración.");
             await Layout();
             Save("04-conversion-a-teclado");
+        }
+
+        async Task Critical(ShellViewModel model)
+        {
+            shell.Height = 1000;
+            model.Navigation.MultiAction.Execute(null);
+            var click = new MultiActionDefinition(Guid.NewGuid(), "Clic izquierdo", Output: InputBinding.Mouse(MouseButton.Left),
+                IntervalUs: 9_001, HoldUs: 8_000, LimitUs: 1, Position: PositionMode.Fixed, Point: new(550, 320));
+            model.MultiAction.Load(new([click, new(Guid.NewGuid(), "Teclado", Output: InputBinding.Key('B'))]));
+            await Layout();
+            Save("01-limite-de-un-microsegundo");
+            var card = model.MultiAction.Cards[0];
+            card.ClearLimit.Execute(null);
+            if (card.Stored.LimitUs != 0 || card.LimitTooShort)
+                throw new InvalidOperationException("Quitar límite no devolvió la tarjeta a tiempo ilimitado.");
+            await Layout();
+            Save("02-posicion-fija-sin-limite");
+
+            shell.Height = 1050;
+            model.Navigation.Settings.Execute(null);
+            await Layout();
+            var expander = Descendants<Expander>(shell).Single(item => Equals(item.Header, app.FindResource("TextDiagnostics")));
+            expander.IsExpanded = true;
+            model.Diagnostics.Refresh.Execute(null);
+            await Layout();
+            ((ScrollViewer)shell.FindName("PageScroll")).ScrollToTop();
+            await Layout();
+            Save("03-diagnostico-y-atajo-de-posicion");
         }
 
         void Save(string name, Window? window = null)

@@ -35,6 +35,7 @@ public sealed class ActionCardViewModel : Observable
         Hold = new(initial.HoldUs, Edit);
         Delay = new(initial.DelayUs, Edit);
         Limit = new(initial.LimitUs, Edit);
+        ClearLimit = new(() => { Limit = new(0, Edit); Edit(); }, () => CanEdit && Limit.TryGet(out var limit) && limit > 0);
         Output = new(session, SelectionMode.Control, () => draft.Output, input => Assign(draft with { Output = input }),
             () => CanEdit);
         StartShortcut = new(session, SelectionMode.Shortcut, () => draft.Start, input => Assign(draft with { Start = input }),
@@ -63,7 +64,8 @@ public sealed class ActionCardViewModel : Observable
     public TimeValue Interval { get; }
     public TimeValue Hold { get; private set; }
     public TimeValue Delay { get; }
-    public TimeValue Limit { get; }
+    public TimeValue Limit { get; private set; }
+    public Command ClearLimit { get; }
     public BindingSlot Output { get; }
     public BindingSlot StartShortcut { get; }
     public BindingSlot StopShortcut { get; }
@@ -101,6 +103,14 @@ public sealed class ActionCardViewModel : Observable
     public bool Executing => metrics?.State == ActionPhase.Running;
     public string? WaitingFor => metrics?.WaitingFor;
     public bool HasWaitMessage => WaitingFor is not null;
+    public string LimitSummary => !Limit.TryGet(out var limit) ? "Límite inválido" : limit == 0 ? "Sin límite de tiempo" :
+        $"Límite configurado: {limit:N0} µs";
+    public bool HasConfiguredLimit => Limit.TryGet(out var maximum) && maximum > 0;
+    public bool LimitTooShort => Limit.TryGet(out var limit) && limit > 0 && Pressable &&
+        Hold.TryGet(out var hold) && limit < (Double && MouseButton ? 2 * hold + AutomationRules.DoubleGapUs : hold);
+    public string? StopDetail => metrics is { Reason: StopReason.Limit } result
+        ? $"Venció el límite efectivo de {result.LimitUs:N0} µs. Se completaron {result.Completed} acciones." : null;
+    public bool HasStopDetail => StopDetail is not null;
     public string Target => draft.Output is not null && Interval.TryGet(out var us) && us > 0 ? $"{1_000_000d / us:0.00} Hz" : "—";
     public string Measured => metrics?.MeasuredHz > 0 ? $"{metrics.MeasuredHz:0.00} Hz" : "—";
     public string Result => $"{metrics?.Completed ?? 0} acciones · {metrics?.Pulses ?? 0} pulsaciones";
@@ -138,7 +148,7 @@ public sealed class ActionCardViewModel : Observable
         var editable = !session.SingleBusy && !active && (!session.Armed || session.MultiBusy);
         if (running != active) { running = active; Notify(nameof(Running)); }
         if (editability != editable) { editability = editable; Notify(nameof(CanEdit)); }
-        Start.Refresh(); Stop.Refresh(); Duplicate.Refresh(); Remove.Refresh(); Pick.Refresh();
+        Start.Refresh(); Stop.Refresh(); Duplicate.Refresh(); Remove.Refresh(); Pick.Refresh(); ClearLimit.Refresh();
         Output.Refresh(); StartShortcut.Refresh(); StopShortcut.Refresh();
     }
 
@@ -147,7 +157,8 @@ public sealed class ActionCardViewModel : Observable
         if (metrics == value) return;
         var old = metrics;
         metrics = value;
-        if (old?.State != value?.State || old?.Reason != value?.Reason) { Notify(nameof(State)); Notify(nameof(Executing)); }
+        if (old?.State != value?.State || old?.Reason != value?.Reason || old?.LimitUs != value?.LimitUs)
+        { Notify(nameof(State)); Notify(nameof(Executing)); Notify(nameof(StopDetail)); Notify(nameof(HasStopDetail)); }
         if (old?.WaitingFor != value?.WaitingFor) { Notify(nameof(WaitingFor)); Notify(nameof(HasWaitMessage)); }
         if (old?.Error != value?.Error) { Notify(nameof(Error)); Notify(nameof(HasError)); }
         if (old?.MeasuredHz != value?.MeasuredHz) Notify(nameof(Measured));

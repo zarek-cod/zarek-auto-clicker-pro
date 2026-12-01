@@ -144,7 +144,8 @@ public sealed class MultiActionViewModel : Observable
         if (current == value)
             return null;
         var next = profile with { Actions = profile.Actions.Select(item => item.Id == value.Id ? value : item).ToArray() };
-        var error = session.CheckMulti(next, native);
+        var error = session.CheckMulti(next, native: false) ??
+            (native ? CheckChangedShortcuts(current.Start, value.Start, current.Stop, value.Stop) : null);
         if (error is null)
             Commit(next);
         return error;
@@ -152,7 +153,8 @@ public sealed class MultiActionViewModel : Observable
 
     private bool Apply(MultiActionProfile value, bool native)
     {
-        if (session.CheckMulti(value, native) is { } error)
+        if ((session.CheckMulti(value, native: false) ??
+            (native ? CheckChangedShortcuts(profile.Start, value.Start, profile.Stop, value.Stop) : null)) is { } error)
         {
             Report(error);
             return false;
@@ -160,6 +162,10 @@ public sealed class MultiActionViewModel : Observable
         Commit(value);
         return true;
     }
+
+    private string? CheckChangedShortcuts(InputBinding? oldStart, InputBinding? start, InputBinding? oldStop, InputBinding? stop) =>
+        (start != oldStart && start is { } launch ? session.ProbeShortcut(launch) : null) ??
+        (stop != oldStop && stop is { } end ? session.ProbeShortcut(end) : null);
 
     private void Commit(MultiActionProfile value)
     {
