@@ -21,6 +21,18 @@
                     </StackPanel>
                     <TextBlock Text="{Binding ListeningLabel}" Style="{StaticResource Caption}" Margin="16,0,0,0" />
                 </StackPanel>
+                <StackPanel Margin="{StaticResource FieldGap}" Visibility="{Binding ShowMultiSummary, Converter={StaticResource Visible}}">
+                    <TextBlock Text="{StaticResource TextMultiCardsSummary}" Style="{StaticResource Caption}" />
+                    <TextBlock Style="{StaticResource MetricValue}">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0} / {1} / {2}">
+                                <Binding Path="MultiAction.Configured" />
+                                <Binding Path="MultiAction.Enabled" />
+                                <Binding Path="MultiAction.Active" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
                 <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="{StaticResource TextActions}" Style="{StaticResource Caption}" />
                     <TextBlock Text="{Binding Actions}" Style="{StaticResource MetricValue}" />

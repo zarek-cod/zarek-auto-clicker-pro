@@ -39,13 +39,24 @@
                         </StackPanel>
                     </StackPanel>
                 </Button>
-                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavMulti}" IsEnabled="False" Style="{StaticResource NavButton}">
+                <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavMulti}" Command="{Binding Navigation.MultiAction}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigation.Current}" Value="{x:Static nav:Page.MultiAction}">
+                                    <Setter Property="theme:ThemeBehavior.Selected" Value="True" />
+                                    <Setter Property="Foreground" Value="{DynamicResource CyanBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BrightBlueBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource Glyph}" Data="{StaticResource IconLayers}" Margin="{StaticResource AfterIcon}" />
                             <TextBlock Text="{StaticResource TextNavMulti}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                         </StackPanel>
-                        <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource SecondaryBrush}" Text="{StaticResource TextSoon}" Margin="24,2,0,0" />
                     </StackPanel>
                 </Button>
                 <Button Margin="{StaticResource AfterTight}" AutomationProperties.Name="{StaticResource TextNavMacros}" IsEnabled="False" Style="{StaticResource NavButton}">

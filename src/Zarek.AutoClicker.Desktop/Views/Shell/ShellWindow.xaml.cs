@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
+using Microsoft.Win32;
 using Zarek.AutoClicker.Core.Contracts;
 using Zarek.AutoClicker.Desktop.Controls.PositionPicker;
 using Zarek.AutoClicker.Desktop.Controls.Dialogs;
@@ -40,11 +41,11 @@ public partial class ShellWindow : Window
         base.OnSourceInitialized(e);
         session = new((HwndSource)PresentationSource.FromVisual(this), output)
         {
-            CanStartShortcut = value => !confirming && (!IsActive || viewModel?.Navigation.Current == Page.Autoclicker &&
+            CanStartShortcut = value => !confirming && (!IsActive || viewModel?.Navigation.Current is Page.Autoclicker or Page.MultiAction &&
                 Keyboard.FocusedElement is not TextBoxBase && (!value.Control.IsPointer ||
                     !new Rect(RenderSize).Contains(PointFromScreen(new Point(value.Point.X, value.Point.Y)))))
         };
-        viewModel = new(session, store, Confirm);
+        viewModel = new(session, store, Confirm, SelectActionFile);
         DataContext = viewModel;
         viewModel.ApplyMotion();
         viewModel.Navigation.PropertyChanged += (_, _) =>
@@ -83,6 +84,21 @@ public partial class ShellWindow : Window
     {
         confirming = true;
         try { return new ConfirmationDialog(this, text).ShowDialog() == true; }
+        finally { confirming = false; }
+    }
+
+    private string? SelectActionFile(bool export)
+    {
+        confirming = true;
+        try
+        {
+            FileDialog dialog = export
+                ? new SaveFileDialog { FileName = "zarek-multiaccion.json", Title = "Exportar Multiacción" }
+                : new OpenFileDialog { Title = "Importar Multiacción" };
+            dialog.Filter = "Configuración JSON (*.json)|*.json";
+            dialog.DefaultExt = ".json";
+            return dialog.ShowDialog(this) == true ? dialog.FileName : null;
+        }
         finally { confirming = false; }
     }
 

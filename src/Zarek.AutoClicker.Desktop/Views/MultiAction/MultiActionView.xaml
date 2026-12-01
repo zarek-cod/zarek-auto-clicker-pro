@@ -1,0 +1,67 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Views.MultiAction.MultiActionView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:card="clr-namespace:Zarek.AutoClicker.Desktop.Controls.ActionCard"
+             xmlns:layout="clr-namespace:Zarek.AutoClicker.Desktop.Controls.Navigation">
+    <StackPanel>
+        <Border Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderLine}"
+                CornerRadius="{StaticResource CardRadius}" Margin="{StaticResource AfterHero}">
+            <Grid>
+                <Border Background="{DynamicResource GlowBrush}" CornerRadius="{StaticResource CardRadius}" />
+                <Border Background="{DynamicResource HeroPattern}" CornerRadius="{StaticResource CardRadius}" />
+                <StackPanel Margin="{StaticResource HeroInset}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{StaticResource TextNavMulti}" />
+                    <Path Data="{StaticResource AccentRule}" Fill="{DynamicResource ElectricBrush}" HorizontalAlignment="Left" Margin="{StaticResource BeforeField}" />
+                    <UniformGrid Rows="1" Margin="{StaticResource BeforeField}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiConfigured}" />
+                            <TextBlock Text="{Binding Configured}" FontFamily="{StaticResource NumericFont}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiActive}" />
+                            <TextBlock Text="{Binding Active}" FontFamily="{StaticResource NumericFont}" Foreground="{DynamicResource GreenBrush}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiTarget}" />
+                            <TextBlock Text="{Binding Target}" FontFamily="{StaticResource NumericFont}" Foreground="{DynamicResource CyanBrush}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiMeasured}" />
+                            <TextBlock Text="{Binding Measured}" FontFamily="{StaticResource NumericFont}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <WrapPanel Margin="{StaticResource AfterField}">
+            <Button Content="{StaticResource TextMultiAdd}" Command="{Binding Add}" Foreground="{DynamicResource CyanBrush}" Margin="{StaticResource FieldGap}" />
+            <Button Content="{StaticResource TextMultiStartAll}" Command="{Binding StartAll}" Margin="{StaticResource FieldGap}" />
+            <Button Content="{StaticResource TextMultiStopAll}" Command="{Binding StopAll}" Foreground="{DynamicResource RedBrush}" Margin="{StaticResource FieldGap}" />
+            <Button Content="{StaticResource TextMultiImport}" Command="{Binding Import}" Margin="{StaticResource FieldGap}" />
+            <Button Content="{StaticResource TextMultiExport}" Command="{Binding Export}" />
+        </WrapPanel>
+        <Border Style="{StaticResource Card}">
+            <Expander Header="{StaticResource TextMultiGlobalShortcuts}" AutomationProperties.Name="{StaticResource TextMultiGlobalShortcuts}">
+                <StackPanel Margin="{StaticResource BeforeField}">
+                    <card:BindingRow Label="{StaticResource TextMultiStartAll}" Slot="{Binding StartShortcut}" Margin="{StaticResource AfterField}" />
+                    <card:BindingRow Label="{StaticResource TextMultiStopAll}" Slot="{Binding StopShortcut}" Margin="{StaticResource AfterField}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding DataContext.Arm, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Content="{Binding DataContext.ArmLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                                VerticalAlignment="Center" Margin="{StaticResource BeforeIcon}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextArmHelp}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+        </Border>
+        <Border Style="{StaticResource Card}" Visibility="{Binding Empty, Converter={StaticResource Visible}}">
+            <TextBlock Style="{StaticResource Caption}" Text="{StaticResource TextMultiEmpty}" TextWrapping="Wrap" />
+        </Border>
+        <ItemsControl ItemsSource="{Binding Cards}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><layout:ResponsiveColumns /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate><card:ActionCard /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

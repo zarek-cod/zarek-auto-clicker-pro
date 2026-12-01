@@ -3,9 +3,11 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Zarek.AutoClicker.Core.Models;
+using Zarek.AutoClicker.Core.Models.MultiAction;
 using Zarek.AutoClicker.Desktop.Services;
 using Zarek.AutoClicker.Desktop.Services.Navigation;
 using Zarek.AutoClicker.Desktop.ViewModels.Autoclicker;
+using Zarek.AutoClicker.Desktop.ViewModels.MultiAction;
 using Zarek.AutoClicker.Storage.Settings;
 
 namespace Zarek.AutoClicker.Desktop.ViewModels.Shell;
@@ -19,7 +21,8 @@ public sealed class ShellViewModel : Observable
     private bool savePending;
     private EngineSnapshot snapshot = new(EngineState.Idle);
 
-    internal ShellViewModel(SessionController session, PreferencesStore store, Func<string, bool> confirm)
+    internal ShellViewModel(SessionController session, PreferencesStore store, Func<string, bool> confirm,
+        Func<bool, string?> selectFile)
     {
         this.session = session;
         this.store = store;
@@ -29,6 +32,8 @@ public sealed class ShellViewModel : Observable
         flush = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(400) };
         flush.Tick += (_, _) => Flush();
         Autoclicker = new(session, value.Automation, automation => Write(preferences with { Automation = automation }));
+        MultiAction = new(session, value.MultiAction ?? MultiActionProfile.Empty,
+            multi => Write(preferences with { MultiAction = multi }), Notifications, confirm, selectFile);
         Autoclicker.CaptureMessage += Notifications.Show;
         session.Notice += Notifications.Show;
         session.StateChanged += Update;
@@ -38,10 +43,26 @@ public sealed class ShellViewModel : Observable
             if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(AutoclickerViewModel.TargetHz))
                 Notify(nameof(TargetHz));
         };
-        Navigation.PropertyChanged += (_, _) => session.CancelCapture();
-        Start = new(session.StartFromButton, () => !session.Busy && session.Capture is null);
+        Start = new(() =>
+        {
+            if (Navigation.Current == Page.MultiAction) MultiAction.StartAll.Execute(null);
+            else session.StartFromButton();
+        }, () => Navigation.Current == Page.MultiAction ? MultiAction.StartAll.CanExecute(null) : !session.Busy && !session.Capturing);
+        Navigation.PropertyChanged += (_, _) =>
+        {
+            session.CancelCapture();
+            Start.Refresh();
+            Notify(nameof(ShowMultiSummary));
+            Notify(nameof(TargetHz));
+        };
+        MultiAction.StartAll.CanExecuteChanged += (_, _) => Start.Refresh();
+        MultiAction.PropertyChanged += (_, e) =>
+        {
+            if (ShowMultiSummary && (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(MultiActionViewModel.Target)))
+                Notify(nameof(TargetHz));
+        };
         Stop = new(() => session.Stop(), () => session.Busy);
-        Arm = new(session.ToggleArmed, () => !session.Busy && session.Capture is null);
+        Arm = new(session.ToggleArmed, () => !session.Busy && !session.Capturing);
         Restore = new(() =>
         {
             if (confirm("¿Restaurar los valores iniciales de la aplicación?"))
@@ -58,6 +79,7 @@ public sealed class ShellViewModel : Observable
     public NavigationModel Navigation { get; } = new();
     public Notifications Notifications { get; } = new();
     public AutoclickerViewModel Autoclicker { get; }
+    public MultiActionViewModel MultiAction { get; }
     public Command Start { get; }
     public Command Stop { get; }
     public Command Arm { get; }
@@ -67,10 +89,11 @@ public sealed class ShellViewModel : Observable
     public bool Animations { get => preferences.Animations; set => Write(preferences with { Animations = value }); }
     public bool ListenWhileOpen { get => preferences.ListenWhileOpen; set => Write(preferences with { ListenWhileOpen = value }); }
     public bool Armed => session.Armed;
-    public bool SelectingPosition => session.Capture == CaptureTarget.Position;
+    public bool SelectingPosition => session.Picking;
     public string SettingsPath => PreferencesStore.DisplayPath;
     public string Version => $"v{Product.Version}";
     public string Copyright => $"© {Product.CopyrightYear} {Product.PublisherDisplayName}";
+    public bool ShowMultiSummary => Navigation.Current == Page.MultiAction || session.MultiBusy;
     public string State => snapshot.State switch
     {
         EngineState.Armed => "Esperando",
@@ -95,7 +118,8 @@ public sealed class ShellViewModel : Observable
     public string Pulses => snapshot.Pulses.ToString("N0");
     public string Measured => snapshot.MeasuredHz > 0 ? $"{snapshot.MeasuredHz:0.00} Hz" : "—";
     public string Elapsed => $"{(int)snapshot.Elapsed.TotalHours:00}:{snapshot.Elapsed.Minutes:00}:{snapshot.Elapsed.Seconds:00}";
-    public string TargetHz => snapshot.TargetHz > 0 ? $"{snapshot.TargetHz:0.00} Hz" : Autoclicker.TargetHz;
+    public string TargetHz => snapshot.TargetHz > 0 && session.Busy ? $"{snapshot.TargetHz:0.00} Hz" :
+        ShowMultiSummary ? MultiAction.Target : Autoclicker.TargetHz;
     public bool RateLimited => snapshot.Actions >= 8 && snapshot.MeasuredHz > 0 &&
         snapshot.MeasuredHz < snapshot.TargetHz * 0.9;
     public string ArmLabel => session.AutoListening ? "Pausar" : session.AutoSuspended ? "Reactivar" : Armed ? "Desarmar" : "Armar";
@@ -106,6 +130,7 @@ public sealed class ShellViewModel : Observable
         StopReason.Limit => "Límite alcanzado",
         StopReason.Completed => "Sesión completada",
         StopReason.Requested => "Sesión detenida",
+        StopReason.PhysicalConflict => "Detenida por uso manual de la entrada",
         _ => string.Empty
     };
 
@@ -123,6 +148,7 @@ public sealed class ShellViewModel : Observable
     private void UpdateStatistics()
     {
         var next = session.Snapshot;
+        if (snapshot.TargetHz != next.TargetHz) { snapshot = snapshot with { TargetHz = next.TargetHz }; Notify(nameof(TargetHz)); }
         if (snapshot.Actions != next.Actions) { snapshot = snapshot with { Actions = next.Actions }; Notify(nameof(Actions)); }
         if (snapshot.Pulses != next.Pulses) { snapshot = snapshot with { Pulses = next.Pulses }; Notify(nameof(Pulses)); }
         if (snapshot.MeasuredHz != next.MeasuredHz)
@@ -205,6 +231,7 @@ public sealed class ShellViewModel : Observable
         else
             Write(defaults);
         Autoclicker.Set(defaults.Automation);
+        MultiAction.Load(MultiActionProfile.Empty);
         Notify(string.Empty);
         Notifications.Show(delete ? "Se eliminaron las preferencias locales." : "Se restauraron los valores iniciales.");
     }

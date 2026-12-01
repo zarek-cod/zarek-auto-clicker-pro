@@ -30,8 +30,14 @@ internal static class Program
             return CursorWatchdog.Run(args);
         if (args.Length == 2 && args[0] == "--visual")
             return VisualEvidence.Run(args[1]);
+        if (args.Length == 2 && args[0] == "--multi-visual")
+            return VisualEvidence.Run(args[1], multi: true);
         if (args.Length == 2 && args[0] == "--timing")
             return TimingEvidence.Run(args[1]);
+        if (args.Length == 2 && args[0] == "--multi-load")
+            return MultiActionEvidence.Simulated(args[1]);
+        if (args.Length == 2 && args[0] == "--multi-native")
+            return MultiActionEvidence.Native(args[1]);
         if (args.Length != 1)
             return 2;
 

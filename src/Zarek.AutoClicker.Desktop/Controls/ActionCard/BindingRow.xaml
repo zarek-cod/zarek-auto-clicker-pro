@@ -1,0 +1,10 @@
+<UserControl x:Class="Zarek.AutoClicker.Desktop.Controls.ActionCard.BindingRow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:capture="clr-namespace:Zarek.AutoClicker.Desktop.Controls.KeyCapture" x:Name="Row">
+    <DockPanel DataContext="{Binding Slot, ElementName=Row}">
+        <Button DockPanel.Dock="Right" Content="×" Command="{Binding Clear}" VerticalAlignment="Bottom"
+                Margin="{StaticResource BeforeIcon}" ToolTip="{StaticResource TextMultiClear}"
+                AutomationProperties.Name="{StaticResource TextMultiClear}" />
+        <capture:KeyCapture Label="{Binding Label, ElementName=Row}" Assigned="{Binding Label}" IsMouse="{Binding Pointer}"
+                            Capturing="{Binding Capturing}" Feedback="{Binding Feedback}" CaptureCommand="{Binding Capture}" />
+    </DockPanel>
+</UserControl>

@@ -1,13 +1,14 @@
 using System.Text.Json;
 using Zarek.AutoClicker.Core.Models;
+using Zarek.AutoClicker.Core.Models.MultiAction;
 using Zarek.AutoClicker.Core.Validation;
+using Zarek.AutoClicker.Core.Validation.MultiAction;
 
 namespace Zarek.AutoClicker.Storage.Settings;
 
 public sealed class PreferencesStore(string directory)
 {
-    private const int Version = 2;
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web) { WriteIndented = true };
+    private const int Version = 3;
     private static readonly string RelativeDirectory = Path.Combine("ZAREK", "AutoClickerPro");
     private const string FileName = "preferences.json";
     private static string DefaultDirectory => Path.Combine(
@@ -24,13 +25,30 @@ public sealed class PreferencesStore(string directory)
 
         try
         {
-            var data = JsonSerializer.Deserialize<Document>(File.ReadAllText(PathToFile), Json);
+            var data = JsonSettingsFile.Read<StoredDocument>(PathToFile);
             if (data?.Version > Version)
                 return (Product.Current.CreateDefaults(), "Hay preferencias de una versión posterior. Se conservarán hasta que las reemplaces o elimines.");
-            if (data is null || data.Version < 1 || data.Preferences?.Automation is null ||
-                AutomationRules.Validate(data.Preferences.Automation, 5_000_000) is not null)
+            var stored = data?.Preferences;
+            if (data is null || data.Version < 1 || stored?.Automation is null ||
+                AutomationRules.Validate(stored.Automation, 5_000_000) is not null)
                 throw new JsonException();
-            return (data.Preferences, null);
+            var recovered = new Preferences(stored.Automation, stored.MinimizeToTray, stored.Animations, stored.ListenWhileOpen);
+            if (stored.MultiAction.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+                return (recovered, null);
+            try
+            {
+                if (stored.MultiAction.Deserialize<MultiActionProfile>(JsonSettingsFile.Options) is { } multi &&
+                    MultiActionRules.Validate(multi, stored.Automation, 5_000_000) is null)
+                    return (recovered with { MultiAction = multi }, null);
+            }
+            catch (JsonException) { }
+            try
+            {
+                File.Copy(PathToFile, BackupPath());
+                Save(recovered);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+            return (recovered, "Multiacción tenía datos inválidos. Se conservaron las preferencias del Autoclicker.");
         }
         catch (JsonException)
         {
@@ -46,21 +64,7 @@ public sealed class PreferencesStore(string directory)
         }
     }
 
-    public void Save(Preferences value)
-    {
-        Directory.CreateDirectory(directory);
-        var temporary = PathToFile + ".tmp";
-        try
-        {
-            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                JsonSerializer.Serialize(stream, new Document(Version, value), Json);
-                stream.Flush(flushToDisk: true);
-            }
-            File.Move(temporary, PathToFile, overwrite: true);
-        }
-        finally { File.Delete(temporary); }
-    }
+    public void Save(Preferences value) => JsonSettingsFile.Write(PathToFile, new Document(Version, value));
 
     public void Delete()
     {
@@ -76,4 +80,7 @@ public sealed class PreferencesStore(string directory)
 
     private string BackupPath() => Path.Combine(directory, $"preferences.invalid-{Guid.NewGuid():N}.json");
     private sealed record Document(int Version, Preferences Preferences);
+    private sealed record StoredDocument(int Version, StoredPreferences Preferences);
+    private sealed record StoredPreferences(AutomationOptions Automation, bool MinimizeToTray = true,
+        bool Animations = true, bool ListenWhileOpen = false, JsonElement MultiAction = default);
 }
