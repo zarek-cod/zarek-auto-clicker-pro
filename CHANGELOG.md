@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.2.1 · Correcciones de Multiacción
+
+- Las tarjetas de puntero esperan si el destino está sobre ZAREK. El botón Iniciar queda disponible antes de las opciones de posición. Las tarjetas de ratón en espera reciben el cursor por orden de llegada.
+- Los atajos de función funcionan mientras un campo editable tiene el foco. La escucha se puede habilitar aunque otro atajo esté ocupado y muestra la causa al rechazar un inicio.
+- Clic simple, doble, posición fija, mira y bloqueo se muestran en la tarjeta cuando corresponden. Teclado y rueda presentan sus propios controles.
+- Mensajes específicos para conflictos físicos, tiempos incompatibles, atajos ocupados y espera del cursor. Se conservan los límites de 5 ms, 1 ms y 500 pulsaciones objetivo por segundo.
+
 ## 0.2.0 · Multiacción
 
 - Hasta 50 tarjetas con tiempos, repetición, entradas, posiciones y atajos independientes. Captura física directa y rechazo de duplicados incluso en tarjetas deshabilitadas.

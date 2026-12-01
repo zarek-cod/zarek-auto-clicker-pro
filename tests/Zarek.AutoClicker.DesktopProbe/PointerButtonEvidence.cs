@@ -17,6 +17,7 @@ using Zarek.AutoClicker.Desktop.Views.Shell;
 using Zarek.AutoClicker.Storage.Settings;
 using Zarek.AutoClicker.Windows.Cursor;
 using Zarek.AutoClicker.Windows.Input.Capture;
+using Zarek.AutoClicker.Windows.Input.Hotkeys;
 using Zarek.AutoClicker.Windows.Input.Injection;
 using InputBinding = Zarek.AutoClicker.Core.Models.InputBinding;
 using MouseButton = Zarek.AutoClicker.Core.Models.MouseButton;
@@ -155,6 +156,29 @@ internal static class PointerButtonEvidence
             IntervalUs: 100_000, HoldUs: 8_000, Position: PositionMode.Fixed, Point: target, Start: IndividualStart, Stop: IndividualStop);
         var right = left with { Id = Guid.NewGuid(), Name = "Derecho local", Output = InputBinding.Mouse(MouseButton.Right),
             Start = InputBinding.Key('2'), Stop = null };
+        var expected = new[] { IndividualStart, IndividualStop, GlobalStart, GlobalStop, InputBinding.Key('2'),
+            InputBinding.Key('H'), InputBinding.Mouse(MouseButton.X1), InputBinding.Emergency };
+        var arrivals = new Dictionary<(InputBinding Binding, bool Injected), int>();
+        using var observer = new PhysicalInput
+        {
+            Track = key => expected.Any(binding => binding.SameControl(key)),
+            Received = value =>
+            {
+                if (!receiver.IsActive || !value.Down || value.Repeated)
+                    return false;
+                foreach (var binding in expected)
+                {
+                    if (!binding.SameControl(value.Control) || binding.Modifiers != value.Modifiers)
+                        continue;
+                    var key = (binding, value.Injected);
+                    arrivals[key] = arrivals.GetValueOrDefault(key) + 1;
+                    break;
+                }
+                return false;
+            }
+        };
+        if (!observer.Start())
+            throw new InvalidOperationException("No se pudo comprobar el origen de los atajos en la sonda.");
         model.MultiAction.Load(new([left, right], GlobalStart, GlobalStop));
         model.ListenWhileOpen = true;
         shell.WindowState = WindowState.Minimized;
@@ -219,6 +243,15 @@ internal static class PointerButtonEvidence
         {
             receiver.Deactivated -= LostFocus;
             await Stop();
+            rows.Add(new
+            {
+                trial = "Eventos de los atajos esperados en el receptor",
+                inputs = arrivals.Select(item => new
+                {
+                    name = HotkeyRegistration.Describe(item.Key.Binding), injected = item.Key.Injected, down = item.Value
+                }).ToArray(),
+                notice = model.Notifications.Message
+            });
         }
 
         bool Balanced(int code) => received(code, true) == received(code, false);
